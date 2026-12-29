@@ -2,22 +2,26 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="脆皮黏土捏捏" />
-  <meta name="theme-color" content="#e9d2b5" />
-  <title>手工脆皮黏土捏捏屋 · 真实爆浆流汁物理版</title>
-  <meta name="description" content="专为 iPhone 打造的真实物理脆皮黏土捏捏乐：蛋挞爆出嫩蛋奶芯、水蜜桃捏碎流汁水成洼、咸鸭蛋流红油蛋黄、蓝莓爆紫浆、长按压扁形变与手指涂抹。" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23ecd5b8'/><text x='50' y='67' font-size='56' text-anchor='middle'>🍑</text></svg>" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' rx='40' fill='%23ecd5b8'/><text x='90' y='118' font-size='94' text-anchor='middle'>🍑</text></svg>" />
+  <title>脆皮捏捏乐 · 真实流心解压馆</title>
   <style>
-    *, *::before, *::after {
+    :root {
+      --ink: #2c2016;
+      --ink-soft: rgba(44, 32, 22, 0.68);
+      --glass: rgba(255, 250, 242, 0.84);
+      --glass-border: rgba(255, 255, 255, 0.85);
+      --accent: #2c5e4f;
+      --accent-dark: #1d4438;
+    }
+
+    * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
-      -webkit-touch-callout: none;
-      -webkit-user-select: none;
       user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
 
     html, body {
@@ -25,483 +29,534 @@
       padding: 0;
       width: 100%;
       height: 100%;
-      height: 100dvh;
       overflow: hidden;
-      overscroll-behavior: none;
       position: fixed;
       inset: 0;
+      background: #e5cca9;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif;
+      color: var(--ink);
       touch-action: manipulation;
-      background: #e9d2b5;
-      color: #462e1f;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "PingFang SC", "Hiragino Sans GB", sans-serif;
+      -webkit-text-size-adjust: 100%;
     }
 
     #app {
       position: fixed;
       inset: 0;
-      width: 100%;
-      height: 100%;
+      width: 100vw;
+      height: 100dvh;
       overflow: hidden;
       touch-action: none;
     }
 
-    #stage {
-      display: block;
+    canvas#stage {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
+      display: block;
       touch-action: none;
-      cursor: pointer;
     }
 
-    .top-hud {
-      position: fixed;
-      top: 0; left: 0; right: 0;
-      padding: calc(env(safe-area-inset-top, 10px) + 10px) 14px 6px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      pointer-events: none;
+    /* Top bar matching authentic minimalist tabletop squishy UI */
+    .top-bar {
+      position: absolute;
+      top: max(12px, env(safe-area-inset-top));
+      left: 14px;
+      right: 14px;
       z-index: 20;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      pointer-events: none;
     }
 
-    .hud-group {
+    .top-side {
       display: flex;
-      align-items: center;
-      gap: 7px;
+      gap: 8px;
       pointer-events: auto;
     }
 
-    .cream-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      height: 34px;
-      padding: 0 12px;
+    .round-btn {
+      width: 48px;
+      height: 48px;
       border-radius: 999px;
-      background: rgba(255, 250, 243, 0.82);
-      border: 1px solid rgba(138, 95, 58, 0.16);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      color: #4a3020;
-      font-size: 13px;
-      font-weight: 700;
-      box-shadow: 0 4px 14px rgba(105, 68, 36, 0.12);
+      border: 1.5px solid var(--glass-border);
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 6px 18px rgba(82, 52, 22, 0.14), inset 0 1px 0 rgba(255,255,255,0.9);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      color: var(--ink);
+      cursor: pointer;
+      padding: 0;
       touch-action: manipulation;
-      transition: transform 110ms ease, background-color 140ms ease;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .round-btn:active { transform: scale(0.92); }
+    .round-btn.off { opacity: 0.56; }
+    .round-btn .ico { font-size: 16px; line-height: 1; }
+    .round-btn .lbl { font-size: 10px; font-weight: 700; letter-spacing: 0.02em; }
+
+    .title-block {
+      text-align: center;
+      padding-top: 2px;
+      text-shadow: 0 1px 8px rgba(255, 248, 236, 0.85);
     }
 
-    button.cream-pill { cursor: pointer; outline: none; }
-    button.cream-pill:active { transform: scale(0.92); }
-    button.cream-pill.on {
-      background: #4d3222;
-      color: #fff8f0;
-      border-color: #4d3222;
-    }
-
-    .dim { color: rgba(74, 48, 32, 0.62); font-weight: 500; }
-    .num { font-variant-numeric: tabular-nums; font-weight: 800; }
-
-    .toy-header {
-      position: fixed;
-      top: calc(env(safe-area-inset-top, 10px) + 50px);
-      left: 50%;
-      transform: translateX(-50%);
+    .counter-line {
       display: flex;
-      flex-direction: column;
       align-items: center;
-      gap: 4px;
-      pointer-events: none;
-      z-index: 15;
-      width: max-content;
-      max-width: 92vw;
-    }
-    .toy-title {
-      font-size: 20px;
-      font-weight: 900;
-      letter-spacing: 0.04em;
-      color: #4a2e1d;
-      text-shadow: 0 2px 0 rgba(255, 252, 245, 0.92), 0 4px 12px rgba(120, 78, 42, 0.14);
-    }
-    .toy-sub {
-      font-size: 12px;
-      font-weight: 600;
-      color: rgba(86, 56, 36, 0.78);
-      background: rgba(255, 250, 243, 0.74);
-      padding: 3px 11px;
-      border-radius: 999px;
-      border: 1px solid rgba(138, 95, 58, 0.12);
-    }
-
-    #stagePill {
-      position: fixed;
-      top: calc(env(safe-area-inset-top, 10px) + 104px);
-      left: 50%;
-      transform: translateX(-50%);
-      padding: 3px 12px;
-      border-radius: 999px;
-      background: rgba(74, 48, 32, 0.08);
-      color: #6b472f;
+      justify-content: center;
+      gap: 8px;
       font-size: 12px;
       font-weight: 700;
-      pointer-events: none;
-      z-index: 15;
-      transition: background 200ms ease, color 200ms ease;
+      color: rgba(58, 40, 24, 0.72);
+      letter-spacing: 0.08em;
     }
-    #stagePill.crushed {
-      background: linear-gradient(135deg, #f27b4b, #e89b35);
-      color: #fff;
-      box-shadow: 0 4px 14px rgba(235, 118, 62, 0.32);
+    .counter-line::before, .counter-line::after {
+      content: "";
+      width: 22px;
+      height: 1px;
+      background: rgba(58, 40, 24, 0.34);
     }
 
+    .toy-title {
+      margin-top: 3px;
+      font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+      font-size: 27px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: #21160d;
+      line-height: 1.15;
+    }
+
+    /* Bottom hint + action controls */
     .bottom-dock {
-      position: fixed;
-      bottom: 0; left: 0; right: 0;
-      padding: 8px 12px calc(env(safe-area-inset-bottom, 12px) + 12px);
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      z-index: 20;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
+      padding: 0 20px;
       pointer-events: none;
-      z-index: 20;
-      background: linear-gradient(to top, rgba(226, 198, 165, 0.94) 0%, rgba(226, 198, 165, 0.45) 68%, rgba(226, 198, 165, 0) 100%);
+    }
+
+    .gesture-hint {
+      font-size: 14px;
+      font-weight: 700;
+      color: rgba(44, 28, 14, 0.84);
+      letter-spacing: 0.04em;
+      text-shadow: 0 1px 10px rgba(255, 248, 236, 0.92);
+      transition: opacity 0.25s ease;
+      text-align: center;
     }
 
     .action-row {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: 12px;
       width: 100%;
-      max-width: 390px;
+      max-width: 340px;
       pointer-events: auto;
     }
 
-    .big-btn {
+    .pill-btn {
       flex: 1;
-      height: 44px;
+      height: 48px;
       border-radius: 999px;
-      border: 1.5px solid rgba(118, 76, 44, 0.16);
-      background: rgba(255, 250, 244, 0.90);
+      border: 1.5px solid var(--glass-border);
+      background: var(--glass);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      color: #4a2e1d;
-      font-size: 14px;
+      box-shadow: 0 8px 22px rgba(72, 44, 18, 0.16), inset 0 1px 0 rgba(255,255,255,0.9);
+      font-size: 15px;
       font-weight: 800;
-      display: inline-flex;
+      color: var(--ink);
+      display: flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
       cursor: pointer;
       touch-action: manipulation;
-      box-shadow: 0 5px 16px rgba(108, 70, 38, 0.14);
-      transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1), background 150ms ease;
+      transition: transform 0.12s ease, box-shadow 0.2s ease;
     }
-    .big-btn:active { transform: scale(0.93); }
-    .big-btn.primary {
-      background: linear-gradient(135deg, #4b8259, #2f6642);
-      color: #fffcf5;
+    .pill-btn:active { transform: scale(0.95); }
+
+    .pill-btn.primary {
+      flex: 1.35;
       border-color: rgba(255, 255, 255, 0.25);
-      box-shadow: 0 6px 18px rgba(47, 102, 66, 0.30);
+      background: linear-gradient(135deg, #2d5d4e, #1d4337);
+      color: #fffaf0;
+      box-shadow: 0 10px 24px rgba(26, 62, 50, 0.30);
     }
 
-    @keyframes readyBounce {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.04); }
-    }
-    .big-btn.recoat-ready {
-      background: linear-gradient(135deg, #f27b4b, #e85545);
-      color: #fff;
-      border-color: rgba(255, 255, 255, 0.35);
-      animation: readyBounce 1.2s ease-in-out infinite;
+    .pill-btn.glow {
+      border-color: #d97706;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.28), 0 8px 20px rgba(72, 44, 18, 0.18);
     }
 
-    .bakery-strip {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      width: 100%;
-      max-width: 520px;
-      overflow-x: auto;
-      padding: 4px 4px 2px;
-      pointer-events: auto;
-      touch-action: pan-x;
-      scrollbar-width: none;
-      -ms-overflow-style: none;
-    }
-    .bakery-strip::-webkit-scrollbar { display: none; }
-
-    .bakery-item {
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      height: 44px;
-      padding: 4px 12px 4px 6px;
-      border-radius: 999px;
-      border: 1.5px solid rgba(124, 82, 48, 0.14);
-      background: rgba(255, 251, 245, 0.82);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      color: #553724;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      touch-action: manipulation;
-      box-shadow: 0 3px 10px rgba(105, 68, 36, 0.10);
-      transition: transform 110ms ease, background 140ms ease, border-color 140ms ease;
-    }
-    .bakery-item:active { transform: scale(0.93); }
-    .bakery-item img { width: 32px; height: 32px; object-fit: contain; pointer-events: none; }
-    .bakery-item.active {
-      background: #4a2f20;
-      color: #fff9f2;
-      border-color: #4a2f20;
-      box-shadow: 0 5px 14px rgba(74, 47, 32, 0.28);
-    }
-
-    #welcomeMask {
+    /* Gallery Drawer Modal (图鉴) */
+    #galleryOverlay {
       position: fixed;
       inset: 0;
       z-index: 40;
+      background: rgba(34, 22, 12, 0.42);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    #galleryOverlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .gallery-sheet {
+      width: 100%;
+      max-width: 460px;
+      background: linear-gradient(180deg, #fcf5ea 0%, #f3e4ce 100%);
+      border-radius: 26px 26px 0 0;
+      padding: 18px 18px max(24px, env(safe-area-inset-bottom));
+      box-shadow: 0 -14px 40px rgba(48, 28, 12, 0.28);
+      transform: translateY(28px);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #galleryOverlay.open .gallery-sheet { transform: translateY(0); }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .sheet-title {
+      font-family: "Songti SC", "STSong", serif;
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+    .sheet-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(70, 44, 22, 0.10);
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .gal-card {
+      background: rgba(255, 252, 246, 0.88);
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      border-radius: 18px;
+      padding: 10px 6px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(84, 52, 22, 0.08);
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .gal-card:active { transform: scale(0.95); }
+    .gal-card.active {
+      border-color: #2d5d4e;
+      background: #ffffff;
+      box-shadow: 0 8px 18px rgba(45, 93, 78, 0.20);
+    }
+    .gal-card img {
+      width: 66px;
+      height: 66px;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 6px rgba(64, 38, 16, 0.18));
+    }
+    .gal-name {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .gal-tag {
+      font-size: 10px;
+      font-weight: 700;
+      color: rgba(68, 44, 24, 0.62);
+    }
+
+    /* Entry Gate for guaranteed iOS Safari audio unlock */
+    #entryGate {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(68, 44, 26, 0.34);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      transition: opacity 250ms ease;
-      cursor: pointer;
-      touch-action: manipulation;
+      padding: 24px;
+      background: radial-gradient(circle at 50% 42%, rgba(246, 232, 208, 0.88), rgba(212, 182, 144, 0.94));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: opacity 0.3s ease;
     }
-    #welcomeMask.gone { opacity: 0; pointer-events: none; }
-    .welcome-card {
-      padding: 22px 26px;
+    #entryGate.hidden { opacity: 0; pointer-events: none; }
+
+    .gate-card {
+      width: 100%;
+      max-width: 332px;
       border-radius: 28px;
-      background: rgba(255, 250, 244, 0.96);
-      border: 1.5px solid rgba(138, 95, 58, 0.18);
-      box-shadow: 0 20px 50px rgba(72, 44, 22, 0.26);
+      padding: 28px 22px 24px;
       text-align: center;
-      max-width: 292px;
+      background: rgba(255, 250, 242, 0.94);
+      border: 1.5px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 24px 56px rgba(72, 42, 16, 0.22);
     }
-    .welcome-preview {
-      display: flex;
-      justify-content: center;
-      gap: 6px;
-      margin-bottom: 10px;
+    .gate-preview {
+      width: 104px;
+      height: 104px;
+      object-fit: contain;
+      margin: 0 auto 10px;
+      display: block;
+      filter: drop-shadow(0 12px 18px rgba(72, 42, 16, 0.22));
     }
-    .welcome-preview img {
-      width: 52px; height: 52px; object-fit: contain;
-      filter: drop-shadow(0 4px 6px rgba(90, 56, 30, 0.18));
+    .gate-title {
+      font-family: "Songti SC", "STSong", serif;
+      font-size: 25px;
+      font-weight: 900;
+      color: var(--ink);
+      margin-bottom: 6px;
     }
-    .welcome-title { font-size: 19px; font-weight: 900; margin: 0 0 6px; color: #462c1c; }
-    .welcome-sub { font-size: 13px; color: #7d5b44; margin: 0 0 16px; line-height: 1.52; }
-    .welcome-cta {
-      width: 100%; height: 46px; border-radius: 999px; border: none;
-      background: linear-gradient(135deg, #4b8259, #2f6642);
-      color: #fffcf5; font-size: 15px; font-weight: 800;
-      box-shadow: 0 8px 20px rgba(47, 102, 66, 0.34);
-      touch-action: manipulation;
+    .gate-desc {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--ink-soft);
+      margin-bottom: 20px;
+    }
+    .gate-btn {
+      width: 100%;
+      height: 52px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #2d5d4e, #1d4337);
+      color: #fffaf0;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      box-shadow: 0 12px 26px rgba(29, 67, 55, 0.34);
+      cursor: pointer;
+    }
+    .gate-btn:active { transform: scale(0.97); }
+    .gate-sub {
+      margin-top: 10px;
+      font-size: 11px;
+      color: rgba(68, 44, 24, 0.56);
     }
   </style>
 </head>
 <body>
-  <label id="hapticLabel" for="hapticSwitch" aria-hidden="true" style="position:fixed;left:-9999px;top:0;opacity:0;pointer-events:none;">
-    <input id="hapticSwitch" type="checkbox" switch tabindex="-1" />
-  </label>
-
   <div id="app">
     <canvas id="stage"></canvas>
 
-    <div class="top-hud">
-      <div class="hud-group">
-        <div class="cream-pill">
-          <span class="dim">松散度</span>
-          <span class="num" id="pctVal">0%</span>
-        </div>
-        <div class="cream-pill">
-          <span class="dim" id="oozeLabel">爆浆</span>
-          <span class="num" id="oozeVal">0%</span>
-        </div>
+    <!-- Minimal authentic tabletop HUD -->
+    <div class="top-bar">
+      <div class="top-side">
+        <button class="round-btn" id="galleryBtn" aria-label="图鉴">
+          <span class="ico">📖</span>
+          <span class="lbl">图鉴</span>
+        </button>
       </div>
 
-      <div class="hud-group">
-        <button id="bagBtn" type="button" class="cream-pill on" title="开关透明捏捏包装袋">🛍️ 袋装</button>
-        <button id="soundBtn" type="button" class="cream-pill" title="开关真实脆响音效">🔊</button>
+      <div class="title-block">
+        <div class="counter-line" id="counterLine">01 / 06</div>
+        <div class="toy-title" id="toyTitle">流心咸鸭蛋</div>
+      </div>
+
+      <div class="top-side">
+        <button class="round-btn" id="soundBtn" aria-label="音效">
+          <span class="ico" id="soundIco">🔊</span>
+          <span class="lbl">音效</span>
+        </button>
+        <button class="round-btn" id="bagBtn" aria-label="袋装">
+          <span class="ico">🛍️</span>
+          <span class="lbl" id="bagLbl">袋装</span>
+        </button>
       </div>
     </div>
-
-    <div class="toy-header">
-      <div id="toyTitle" class="toy-title">焦糖酥皮蛋挞</div>
-      <div id="toySub" class="toy-sub">按住压扁咔嚓碎壳 · 挤出满满滑嫩蛋奶芯</div>
-    </div>
-
-    <div id="stagePill">完整脆壳 · 长按/双指用力捏爆</div>
 
     <div class="bottom-dock">
+      <div class="gesture-hint" id="gestureHint">试试双指向中间挤 · 单指按住压裂揉捏</div>
       <div class="action-row">
-        <button id="palmBtn" type="button" class="big-btn primary">🖐️ 掌心猛压</button>
-        <button id="resetBtn" type="button" class="big-btn">✨ 再捏一颗</button>
-      </div>
-
-      <div id="bakeryStrip" class="bakery-strip" role="tablist" aria-label="选择手工脆皮捏捏">
-        <button type="button" class="bakery-item active" data-toy="egg_tart">
-          <img src="assets/egg_tart.webp" alt="酥皮蛋挞" /><span>酥皮蛋挞</span>
-        </button>
-        <button type="button" class="bakery-item" data-toy="peach">
-          <img src="assets/peach.webp" alt="水蜜桃" /><span>爆汁水蜜桃</span>
-        </button>
-        <button type="button" class="bakery-item" data-toy="salted_egg">
-          <img src="assets/salted_egg.webp" alt="咸鸭蛋" /><span>流油咸鸭蛋</span>
-        </button>
-        <button type="button" class="bakery-item" data-toy="blueberry">
-          <img src="assets/blueberry.webp" alt="爆浆蓝莓" /><span>爆浆蓝莓</span>
-        </button>
-        <button type="button" class="bakery-item" data-toy="donut">
-          <img src="assets/donut.webp" alt="甜甜圈" /><span>脆皮甜甜圈</span>
-        </button>
-        <button type="button" class="bakery-item" data-toy="pineapple">
-          <img src="assets/pineapple.webp" alt="菠萝包" /><span>酥脆菠萝包</span>
-        </button>
+        <button class="pill-btn" id="resetBtn">↻ 重捏</button>
+        <button class="pill-btn primary" id="nextBtn">下一个 ›</button>
       </div>
     </div>
 
-    <div id="welcomeMask">
-      <div class="welcome-card">
-        <div class="welcome-preview">
-          <img src="assets/egg_tart.webp" alt="" />
-          <img src="assets/peach.webp" alt="" />
-          <img src="assets/salted_egg.webp" alt="" />
+    <!-- Gallery Sheet (图鉴) -->
+    <div id="galleryOverlay">
+      <div class="gallery-sheet" id="gallerySheet">
+        <div class="sheet-head">
+          <div class="sheet-title">脆皮捏捏图鉴</div>
+          <button class="sheet-close" id="closeGalleryBtn">✕</button>
         </div>
-        <h1 class="welcome-title">真实爆浆 · 脆皮捏捏屋</h1>
-        <p class="welcome-sub">蛋挞爆出蛋奶芯 · 桃子流汁成洼 · 鸭蛋溢红油<br/>按住压扁 + 拖动涂抹 + 双指猛挤更真实</p>
-        <button type="button" class="welcome-cta">🔊 点一下开始爽捏</button>
+        <div class="gallery-grid" id="galleryGrid"></div>
+      </div>
+    </div>
+
+    <!-- Entry Gate -->
+    <div id="entryGate">
+      <div class="gate-card">
+        <img class="gate-preview" src="assets/salted_egg.webp" alt="流心咸鸭蛋" />
+        <div class="gate-title">真实脆皮捏捏乐</div>
+        <div class="gate-desc">
+          真实皱纹包装袋 · 逼真内芯结构 · 实时流心液体物理<br/>
+          单指按压揉抹，双指向中间挤压直接爆心！
+        </div>
+        <button class="gate-btn" id="startBtn">开捏（自动解锁真实音效）</button>
+        <div class="gate-sub">已针对 iPhone Safari 优化静音键发声与防误缩放</div>
       </div>
     </div>
   </div>
 
   <script>
   (() => {
-    // ================= 100% iPhone Safari Zoom Lock =================
-    ['gesturestart', 'gesturechange', 'gestureend'].forEach((evt) => {
-      document.addEventListener(evt, (e) => e.preventDefault(), { passive: false });
+    'use strict';
+
+    // ================= Strict iPhone Safari Zoom & Gesture Lock =================
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach((ev) => {
+      document.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
     });
-    let lastDocTouchEnd = 0;
+    let lastTouchEndTime = 0;
     document.addEventListener('touchend', (e) => {
-      const now = performance.now();
-      if (now - lastDocTouchEnd <= 320 && !e.target.closest('button')) e.preventDefault();
-      lastDocTouchEnd = now;
+      const now = Date.now();
+      if (now - lastTouchEndTime <= 320) e.preventDefault();
+      lastTouchEndTime = now;
     }, { passive: false });
 
-    const canvas = document.getElementById('stage');
-    const ctx = canvas.getContext('2d', { alpha: false });
-    const pctVal = document.getElementById('pctVal');
-    const oozeLabel = document.getElementById('oozeLabel');
-    const oozeVal = document.getElementById('oozeVal');
-    const toyTitle = document.getElementById('toyTitle');
-    const toySub = document.getElementById('toySub');
-    const stagePill = document.getElementById('stagePill');
-    const palmBtn = document.getElementById('palmBtn');
-    const resetBtn = document.getElementById('resetBtn');
-    const bagBtn = document.getElementById('bagBtn');
-    const soundBtn = document.getElementById('soundBtn');
-    const welcomeMask = document.getElementById('welcomeMask');
-    const hapticLabel = document.getElementById('hapticLabel');
-    const bakeryBtns = Array.from(document.querySelectorAll('#bakeryStrip .bakery-item'));
+    // ================= iPhone Haptics + Real Foley Audio Engine =================
+    let audioCtx = null;
+    let soundOn = true;
+    let bagEnabled = true;
+    let masterGain = null;
+    let keepAliveAudio = null;
+    let keepAliveStopTimer = null;
+    let spikeBuf = null;
+    let noiseBuf = null;
+    let hapticInput = null;
+    let hapticLabel = null;
+    let lastHapticTs = 0;
 
-    // ================= iOS Taptic Engine Feedback =================
-    let lastHaptic = 0;
+    function initHaptics() {
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0;pointer-events:none;';
+      hapticInput = document.createElement('input');
+      hapticInput.type = 'checkbox';
+      hapticInput.setAttribute('switch', '');
+      hapticInput.id = 'ios_haptic_sw_v6';
+      hapticLabel = document.createElement('label');
+      hapticLabel.htmlFor = hapticInput.id;
+      wrap.appendChild(hapticInput);
+      wrap.appendChild(hapticLabel);
+      document.body.appendChild(wrap);
+    }
+    initHaptics();
+
     function triggerHaptic(minGap = 24) {
       const now = performance.now();
-      if (now - lastHaptic < minGap) return;
-      lastHaptic = now;
+      if (now - lastHapticTs < minGap) return;
+      lastHapticTs = now;
+      if (navigator.vibrate) {
+        try { navigator.vibrate(14); } catch (_) {}
+      }
+      if (hapticLabel) {
+        try { hapticLabel.click(); } catch (_) {}
+      }
+    }
+
+    function buildSilentLoopWav() {
+      const sr = 8000, n = 8000;
+      const buf = new ArrayBuffer(44 + n * 2);
+      const v = new DataView(buf);
+      const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+      ws(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); ws(8, 'WAVE');
+      ws(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true);
+      v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true);
+      v.setUint16(32, 2, true); v.setUint16(34, 16, true); ws(36, 'data'); v.setUint32(40, n * 2, true);
+      let bin = '';
+      const bytes = new Uint8Array(buf);
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return 'data:audio/wav;base64,' + btoa(bin);
+    }
+
+    function pokeKeepAlive() {
+      if (!soundOn) return;
       try {
-        if (navigator.vibrate) navigator.vibrate(12);
-        if (hapticLabel) hapticLabel.click();
+        if ('audioSession' in navigator) navigator.audioSession.type = 'playback';
+        if (!keepAliveAudio) {
+          keepAliveAudio = new Audio(buildSilentLoopWav());
+          keepAliveAudio.loop = true;
+          keepAliveAudio.setAttribute('playsinline', '');
+          keepAliveAudio.volume = 0.01;
+        }
+        if (keepAliveAudio.paused) {
+          const p = keepAliveAudio.play();
+          if (p && p.catch) p.catch(() => {});
+        }
+        clearTimeout(keepAliveStopTimer);
+        keepAliveStopTimer = setTimeout(() => {
+          if (keepAliveAudio && !keepAliveAudio.paused) keepAliveAudio.pause();
+        }, 9500);
       } catch (_) {}
     }
 
-    // ================= Impulse-Excited Real-World Foley Audio Engine =================
-    let soundEnabled = true;
-    let audioCtx = null;
-    let masterOut = null;
-    let spikeBuf = null;
-    let puffBuf = null;
-    let keepAliveAudio = null;
-    let keepAliveActive = false;
-    let keepAliveTimer = null;
-
-    function buildSilentLoopWav() {
-      const len = 4000;
-      const buf = new ArrayBuffer(44 + len * 2);
-      const v = new DataView(buf);
-      const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
-      ws(0, 'RIFF'); v.setUint32(4, 36 + len * 2, true);
-      ws(8, 'WAVE'); ws(12, 'fmt '); v.setUint32(16, 16, true);
-      v.setUint16(20, 1, true); v.setUint16(22, 1, true);
-      v.setUint32(24, 8000, true); v.setUint32(28, 16000, true);
-      v.setUint16(32, 2, true); v.setUint16(34, 16, true);
-      ws(36, 'data'); v.setUint32(40, len * 2, true);
-      const el = document.createElement('audio');
-      el.loop = true; el.preload = 'auto';
-      el.setAttribute('playsinline', ''); el.setAttribute('webkit-playsinline', '');
-      el.setAttribute('x-webkit-airplay', 'deny');
-      try { el.src = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' })); } catch (_) {}
-      return el;
-    }
-    keepAliveAudio = buildSilentLoopWav();
-
-    function pokeKeepAlive() {
-      if (!soundEnabled) return;
-      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (_) {}
-      if (keepAliveTimer) clearTimeout(keepAliveTimer);
-      keepAliveTimer = setTimeout(() => {
-        if (keepAliveAudio && !keepAliveAudio.paused) try { keepAliveAudio.pause(); } catch (_) {}
-        keepAliveActive = false;
-      }, 9500);
-      if (!keepAliveActive && keepAliveAudio) {
-        keepAliveActive = true;
-        try {
-          const p = keepAliveAudio.play();
-          if (p && p.catch) p.catch(() => { keepAliveActive = false; });
-        } catch (_) { keepAliveActive = false; }
-      }
-    }
-
     function ensureAudio() {
-      if (!soundEnabled) return null;
       pokeKeepAlive();
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return null;
       if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
         audioCtx = new AC();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 1.0;
         const comp = audioCtx.createDynamicsCompressor();
-        comp.threshold.value = -9; comp.knee.value = 10; comp.ratio.value = 5;
-        comp.attack.value = 0.001; comp.release.value = 0.055;
-        const gain = audioCtx.createGain();
-        gain.gain.value = 2.45;
-        gain.connect(comp); comp.connect(audioCtx.destination);
-        masterOut = gain;
+        comp.threshold.value = -10;
+        comp.knee.value = 12;
+        comp.ratio.value = 6;
+        comp.attack.value = 0.002;
+        comp.release.value = 0.06;
+        masterGain.connect(comp);
+        comp.connect(audioCtx.destination);
 
         const sr = audioCtx.sampleRate;
-        const spLen = Math.max(12, Math.floor(sr * 0.00045));
+        const spLen = Math.max(24, Math.floor(sr * 0.0007));
         spikeBuf = audioCtx.createBuffer(1, spLen, sr);
-        const sd = spikeBuf.getChannelData(0);
+        const sp = spikeBuf.getChannelData(0);
         for (let i = 0; i < spLen; i++) {
-          const env = Math.pow(1 - i / spLen, 1.8);
-          sd[i] = (i === 0 ? 1.0 : (i === 1 ? -0.85 : (Math.random() * 2 - 1))) * env;
+          const env = Math.exp(-i / (sr * 0.00014));
+          sp[i] = (i === 0 ? 1.0 : (Math.random() * 2 - 1)) * env;
         }
-        puffBuf = audioCtx.createBuffer(1, sr * 1.5, sr);
-        const pd = puffBuf.getChannelData(0);
-        for (let i = 0; i < pd.length; i++) pd[i] = Math.random() * 2 - 1;
+        const nLen = Math.floor(sr * 0.35);
+        noiseBuf = audioCtx.createBuffer(1, nLen, sr);
+        const nd = noiseBuf.getChannelData(0);
+        for (let i = 0; i < nLen; i++) nd[i] = Math.random() * 2 - 1;
       }
-      if (audioCtx.state !== 'running') {
-        try { audioCtx.resume().catch(() => {}); } catch (_) {}
-        try {
-          const b = audioCtx.createBuffer(1, 1, 22050);
-          const s = audioCtx.createBufferSource();
-          s.buffer = b; s.connect(audioCtx.destination); s.start(0);
-        } catch (_) {}
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
       }
       return audioCtx;
     }
@@ -509,311 +564,290 @@
     function fireImpulseSnap(ac, when, freq, q, amp, hpFreq = 400) {
       const src = ac.createBufferSource();
       src.buffer = spikeBuf;
-      src.playbackRate.setValueAtTime(0.8 + Math.random() * 0.45, when);
       const bp = ac.createBiquadFilter();
-      bp.type = 'bandpass'; bp.frequency.setValueAtTime(freq, when); bp.Q.setValueAtTime(q, when);
+      bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = q;
       const hp = ac.createBiquadFilter();
-      hp.type = 'highpass'; hp.frequency.setValueAtTime(hpFreq, when);
-      const g = ac.createGain(); g.gain.setValueAtTime(amp, when);
-      src.connect(bp); bp.connect(hp); hp.connect(g); g.connect(masterOut);
+      hp.type = 'highpass'; hp.frequency.value = hpFreq;
+      const g = ac.createGain();
+      g.gain.setValueAtTime(amp, when);
+      src.connect(bp); bp.connect(hp); hp.connect(g); g.connect(masterGain);
       src.start(when);
     }
 
     function fireSoftBody(ac, when, fStart, fEnd, durSec, q, amp) {
       const src = ac.createBufferSource();
-      src.buffer = puffBuf;
+      src.buffer = noiseBuf;
       const bp = ac.createBiquadFilter();
       bp.type = 'bandpass';
       bp.frequency.setValueAtTime(fStart, when);
-      bp.frequency.exponentialRampToValueAtTime(Math.max(80, fEnd), when + durSec);
-      bp.Q.setValueAtTime(q, when);
+      bp.frequency.exponentialRampToValueAtTime(Math.max(120, fEnd), when + durSec);
+      bp.Q.value = q;
       const g = ac.createGain();
       g.gain.setValueAtTime(0.0001, when);
-      g.gain.linearRampToValueAtTime(amp, when + Math.min(0.006, durSec * 0.2));
+      g.gain.linearRampToValueAtTime(amp, when + 0.005);
       g.gain.exponentialRampToValueAtTime(0.0001, when + durSec);
-      src.connect(bp); bp.connect(g); g.connect(masterOut);
-      src.start(when, Math.random() * 1.1, durSec + 0.01);
+      src.connect(bp); bp.connect(g); g.connect(masterGain);
+      src.start(when, Math.random() * 0.12, durSec + 0.02);
     }
 
     function fireJuiceSquelch(ac, when, intensity = 1.0) {
-      // Wet liquid squirting & dripping sound (for peach juice, berry jam, egg oil, custard ooze)
-      fireSoftBody(ac, when, 880, 220, 0.075, 2.2, 0.52 * intensity);
-      let t = 0.008;
-      for (let i = 0; i < 4; i++) {
-        const osc = ac.createOscillator();
-        osc.type = 'sine';
-        const f0 = 380 + Math.random() * 900;
-        osc.frequency.setValueAtTime(f0, when + t);
-        osc.frequency.exponentialRampToValueAtTime(f0 * (1.45 + Math.random() * 0.35), when + t + 0.018);
-        const g = ac.createGain();
-        g.gain.setValueAtTime(0.0001, when + t);
-        g.gain.linearRampToValueAtTime(0.20 * intensity, when + t + 0.002);
-        g.gain.exponentialRampToValueAtTime(0.0001, when + t + 0.02);
-        osc.connect(g); g.connect(masterOut);
-        osc.start(when + t); osc.stop(when + t + 0.024);
-        t += 0.012 + Math.random() * 0.018;
+      for (let i = 0; i < 3; i++) {
+        const t = when + i * (0.018 + Math.random() * 0.014);
+        const f0 = 320 + Math.random() * 340;
+        const f1 = f0 * (1.7 + Math.random() * 0.7);
+        fireSoftBody(ac, t, f0, f1, 0.036 + Math.random() * 0.025, 4.2, 0.42 * intensity);
       }
+      fireSoftBody(ac, when + 0.008, 1250, 520, 0.072, 2.2, 0.30 * intensity);
     }
 
-    function layerBagRustle(ac, now, amp = 0.20) {
+    function layerBagRustle(ac, now, amp = 0.22) {
       if (!bagEnabled) return;
-      let t = 0.003;
       for (let i = 0; i < 4; i++) {
-        fireImpulseSnap(ac, now + t, 5600 + Math.random() * 3800, 2.2, amp * (0.7 + Math.random() * 0.5), 3600);
-        t += 0.007 + Math.random() * 0.016;
+        const dt = i * (0.010 + Math.random() * 0.014);
+        fireImpulseSnap(ac, now + dt, 5400 + Math.random() * 3200, 1.5, amp * (0.6 + Math.random() * 0.5), 3200);
       }
     }
 
     function playFoley(toyKey, stage = 'crack', power = 1.0) {
-      if (!soundEnabled) return;
+      if (!soundOn) return;
       const ac = ensureAudio();
-      if (!ac || !spikeBuf || !masterOut) return;
+      if (!ac) return;
       const now = ac.currentTime;
 
       if (stage === 'reset') {
-        fireSoftBody(ac, now, 340, 150, 0.045, 1.5, 0.35);
-        layerBagRustle(ac, now, 0.28);
+        layerBagRustle(ac, now, 0.26);
+        fireSoftBody(ac, now + 0.02, 520, 880, 0.07, 1.8, 0.16);
         return;
       }
 
       if (stage === 'knead') {
-        const tInfo = TOYS[toyKey];
-        const isWet = tInfo.oozeType === 'watery' || tInfo.oozeType === 'jam' || tInfo.oozeType === 'oil';
-        const isFlaky = tInfo.crumbStyle === 'flaky';
-        let t = 0;
-        const cnt = isFlaky ? 6 : 4;
-        for (let i = 0; i < cnt; i++) {
-          fireImpulseSnap(ac, now + t, (isFlaky ? 2100 : 2600) + Math.random() * 4000, isFlaky ? 2.5 : 3.2, (0.36 + Math.random() * 0.32) * power, 950);
-          t += 0.006 + Math.random() * 0.014;
-        }
-        if (isWet) fireJuiceSquelch(ac, now + 0.006, 0.72 * power);
-        else fireSoftBody(ac, now, 420, 175, 0.06, 1.5, 0.38 * power);
         layerBagRustle(ac, now, 0.16 * power);
-        return;
-      }
-
-      const isBig = stage === 'crack';
-      const mult = isBig ? 1.0 : 0.78;
-
-      if (toyKey === 'egg_tart') {
-        const snaps = isBig ? 24 : 13;
-        fireSoftBody(ac, now, 720, 320, 0.022, 1.6, 0.42 * power);
-        let t = 0;
-        for (let i = 0; i < snaps; i++) {
-          const f = 1750 + Math.random() * 4600;
-          const a = (0.75 + Math.random() * 0.65) * Math.pow(0.95, i) * mult * power;
-          fireImpulseSnap(ac, now + t, f, 2.4 + Math.random() * 2.0, a, 750);
-          if (i % 4 === 0) fireImpulseSnap(ac, now + t, 850 + Math.random() * 550, 2.8, a * 0.55, 320);
-          t += (isBig && i === 11) ? 0.019 : (0.0028 + Math.random() * 0.009);
+        if (toyKey === 'egg_tart' || toyKey === 'pineapple') {
+          for (let i = 0; i < 5; i++) {
+            fireImpulseSnap(ac, now + i * (0.010 + Math.random() * 0.010), 2100 + Math.random() * 2800, 2.2, 0.40 * power, 900);
+          }
+          fireSoftBody(ac, now, 520, 320, 0.06, 2.2, 0.22 * power);
+        } else if (toyKey === 'salted_egg' || toyKey === 'donut') {
+          for (let i = 0; i < 3; i++) {
+            fireImpulseSnap(ac, now + i * 0.014, 1500 + Math.random() * 2000, 2.8, 0.36 * power, 650);
+          }
+          fireJuiceSquelch(ac, now + 0.005, 0.58 * power);
+        } else {
+          fireJuiceSquelch(ac, now, 0.90 * power);
         }
-        // Soft creamy custard squishing out right after the crust breaks!
-        fireSoftBody(ac, now + 0.05, 520, 185, 0.07, 1.7, 0.38 * power);
-        layerBagRustle(ac, now, 0.20);
         return;
       }
 
-      if (toyKey === 'pineapple') {
-        const snaps = isBig ? 18 : 10;
-        fireSoftBody(ac, now, 580, 220, 0.028, 1.6, 0.52 * power);
-        let t = 0;
-        for (let i = 0; i < snaps; i++) {
-          const a = (0.85 + Math.random() * 0.6) * Math.pow(0.94, i) * mult * power;
-          fireImpulseSnap(ac, now + t, 1100 + Math.random() * 3200, 2.4 + Math.random() * 1.5, a, 480);
-          if (i % 3 === 0) fireImpulseSnap(ac, now + t, 640 + Math.random() * 320, 2.6, a * 0.65, 240);
-          t += 0.0042 + Math.random() * 0.011;
-        }
-        fireSoftBody(ac, now + 0.055, 480, 210, 0.075, 1.1, 0.28 * power);
-        layerBagRustle(ac, now, 0.20);
-        return;
-      }
-
+      const mult = stage === 'subcrush' ? 0.78 : 1.0;
       if (toyKey === 'salted_egg') {
-        const snaps = isBig ? 8 : 5;
+        const snaps = stage === 'subcrush' ? 5 : 8;
         let t = 0;
         for (let i = 0; i < snaps; i++) {
-          const f1 = 1900 + Math.random() * 2400, f2 = 3900 + Math.random() * 3400;
-          const a = (0.95 + Math.random() * 0.45) * Math.pow(0.89, i) * mult * power;
-          fireImpulseSnap(ac, now + t, f1, 5.2, a, 900);
-          fireImpulseSnap(ac, now + t + 0.0005, f2, 3.6, a * 0.85, 1800);
-          t += (i === 0 ? 0.011 : 0.007 + Math.random() * 0.016);
+          const a = (1.15 + Math.random() * 0.45) * Math.pow(0.88, i) * mult * power;
+          fireImpulseSnap(ac, now + t, 1750 + Math.random() * 2600, 3.6 + Math.random() * 2.2, a, 700);
+          fireImpulseSnap(ac, now + t + 0.001, 4600 + Math.random() * 2400, 2.4, a * 0.5, 2200);
+          t += 0.004 + Math.random() * 0.010;
         }
-        fireJuiceSquelch(ac, now + 0.025, 0.65 * power);
+        fireJuiceSquelch(ac, now + 0.018, 0.72 * mult * power);
         layerBagRustle(ac, now, 0.20);
-        return;
-      }
-
-      if (toyKey === 'donut') {
-        const snaps = isBig ? 6 : 4;
+      } else if (toyKey === 'egg_tart') {
+        const snaps = stage === 'subcrush' ? 11 : 17;
         let t = 0;
         for (let i = 0; i < snaps; i++) {
-          const a = (1.1 + Math.random() * 0.35) * Math.pow(0.86, i) * mult * power;
-          fireImpulseSnap(ac, now + t, 520 + Math.random() * 260, 3.0, a * 0.9, 200);
-          fireImpulseSnap(ac, now + t, 2100 + Math.random() * 1900, 2.8, a, 900);
-          fireImpulseSnap(ac, now + t + 0.001, 4600 + Math.random() * 2400, 2.4, a * 0.65, 2200);
-          t += 0.014 + Math.random() * 0.022;
+          const a = (0.95 + Math.random() * 0.45) * Math.pow(0.94, i) * mult * power;
+          fireImpulseSnap(ac, now + t, 1850 + Math.random() * 3600, 2.2 + Math.random() * 1.8, a, 950);
+          if (i % 3 === 0) fireImpulseSnap(ac, now + t + 0.001, 5100 + Math.random() * 2400, 1.8, a * 0.45, 2500);
+          t += 0.003 + Math.random() * 0.008;
         }
-        fireSoftBody(ac, now + 0.045, 480, 190, 0.065, 1.5, 0.34 * power);
-        layerBagRustle(ac, now, 0.20);
-        return;
-      }
-
-      if (toyKey === 'blueberry') {
-        fireImpulseSnap(ac, now, 1350 + Math.random() * 550, 3.2, 1.1 * mult * power, 500);
-        fireImpulseSnap(ac, now + 0.002, 2900 + Math.random() * 1200, 2.6, 0.8 * mult * power, 1100);
-        fireJuiceSquelch(ac, now + 0.006, 1.05 * mult * power);
-        layerBagRustle(ac, now, 0.16);
-        return;
-      }
-
-      if (toyKey === 'peach') {
-        const snaps = isBig ? 11 : 6;
+        fireJuiceSquelch(ac, now + 0.018, 0.55 * mult * power);
+        layerBagRustle(ac, now, 0.18);
+      } else if (toyKey === 'pineapple') {
+        const snaps = stage === 'subcrush' ? 8 : 13;
+        let t = 0;
+        for (let i = 0; i < snaps; i++) {
+          const a = (1.05 + Math.random() * 0.45) * Math.pow(0.92, i) * mult * power;
+          fireImpulseSnap(ac, now + t, 1050 + Math.random() * 2100, 2.2 + Math.random() * 1.5, a, 500);
+          fireImpulseSnap(ac, now + t + 0.0015, 2900 + Math.random() * 2400, 2.0, a * 0.42, 1400);
+          t += 0.004 + Math.random() * 0.009;
+        }
+        fireSoftBody(ac, now + 0.01, 740, 380, 0.065, 2.0, 0.28 * mult * power);
+        layerBagRustle(ac, now, 0.18);
+      } else if (toyKey === 'donut') {
+        const snaps = stage === 'subcrush' ? 4 : 7;
+        let t = 0;
+        for (let i = 0; i < snaps; i++) {
+          const a = (1.3 + Math.random() * 0.45) * Math.pow(0.84, i) * mult * power;
+          fireImpulseSnap(ac, now + t, 880 + Math.random() * 1100, 2.0 + Math.random() * 1.2, a, 320);
+          fireImpulseSnap(ac, now + t + 0.001, 2500 + Math.random() * 1900, 2.2, a * 0.55, 1100);
+          t += 0.005 + Math.random() * 0.012;
+        }
+        fireJuiceSquelch(ac, now + 0.014, 0.62 * mult * power);
+        layerBagRustle(ac, now, 0.18);
+      } else if (toyKey === 'blueberry') {
+        fireSoftBody(ac, now, 520, 1280, 0.032, 3.2, 0.60 * mult * power);
+        fireImpulseSnap(ac, now + 0.005, 1950 + Math.random() * 900, 2.5, 0.90 * mult * power, 600);
+        fireJuiceSquelch(ac, now + 0.010, 1.15 * mult * power);
+        layerBagRustle(ac, now, 0.18);
+      } else if (toyKey === 'peach') {
+        const snaps = stage === 'subcrush' ? 5 : 8;
         let t = 0;
         for (let i = 0; i < snaps; i++) {
           const a = (0.76 + Math.random() * 0.44) * Math.pow(0.93, i) * mult * power;
           fireImpulseSnap(ac, now + t, 1450 + Math.random() * 3100, 2.6, a, 650);
           t += 0.004 + Math.random() * 0.009;
         }
-        // Rich juicy peach nectar squirt & splash!
-        fireJuiceSquelch(ac, now + 0.012, 1.1 * mult * power);
-        layerBagRustle(ac, now, 0.16);
+        fireJuiceSquelch(ac, now + 0.010, 1.22 * mult * power);
+        layerBagRustle(ac, now, 0.18);
       }
     }
 
-    // ================= 6 Real-World Physical Food Profiles =================
+    // ================= 6 Authentic Real-World Food Profiles =================
+    const TOY_ORDER = ['salted_egg', 'egg_tart', 'peach', 'blueberry', 'donut', 'pineapple'];
     const TOYS = {
+      salted_egg: {
+        name: '流心咸鸭蛋',
+        tag: '白蛋白 · 爆流沙红油',
+        bagTitle: '咸鸭蛋',
+        bagSeal: '流心',
+        bagSub: 'SALTED EGG',
+        src: 'assets/salted_egg.webp',
+        coreSrc: 'assets/core_salted_egg.webp',
+        crackRim: 'rgba(248, 255, 250, 0.90)',
+        crackDark: 'rgba(28, 48, 42, 0.90)',
+        // Real molten orange-red salted egg yolk + translucent amber oil edge!
+        fluid: {
+          thinRGB: [255, 168, 36],   // Translucent glowing orange-gold oil edge
+          thickRGB: [232, 76, 6],    // Deep molten salted-egg red-orange core
+          specBoost: 1.05,
+          opacityMax: 0.95,
+          spread: 0.28,              // Viscous glossy yolk smear
+          eruptBias: 0.75,           // Bursts richly from center cavity!
+          amountPerPress: 1.25
+        },
+        beads: { colors: ['#f4f2ec', '#e5e2d9', '#f7cf48', '#ffffff'], count: 95 },
+        crumbStyle: 'shell',
+        crumbColors: ['#cde0d6', '#b1ccc0', '#e8f3ed']
+      },
       egg_tart: {
         name: '焦糖酥皮蛋挞',
-        sub: '按住压碎千层酥皮 · 滑嫩蛋奶芯从裂缝涌出来',
-        oozeLabel: '爆蛋芯',
+        tag: '千层酥皮 · 滑嫩蛋奶芯',
+        bagTitle: '焦糖蛋挞',
+        bagSeal: '酥皮',
+        bagSub: 'EGG TART',
         src: 'assets/egg_tart.webp',
+        coreSrc: 'assets/core_egg_tart.webp',
+        crackRim: 'rgba(255, 244, 212, 0.88)',
+        crackDark: 'rgba(84, 42, 12, 0.88)',
+        fluid: {
+          thinRGB: [255, 232, 134],  // Creamy pale-yellow custard rim
+          thickRGB: [242, 174, 34],  // Rich silky golden egg custard
+          specBoost: 0.82,
+          opacityMax: 0.94,
+          spread: 0.20,              // Thick silky custard holds lush peaks
+          eruptBias: 0.45,
+          amountPerPress: 1.15
+        },
+        beads: { colors: ['#e8b668', '#cfa052', '#f3d59c', '#b37528'], count: 78 },
         crumbStyle: 'flaky',
-        oozeType: 'custard', // Thick glossy golden custard oozing over broken crust & onto table!
-        oozeColors: ['#ffe670', '#f7b92c', '#fff6c2'],
-        puddleColor: 'rgba(255, 214, 78, 0.82)',
-        puddleEdge: 'rgba(204, 128, 18, 0.45)',
-        viscosity: 0.42, // Thick custard flows slowly in bulbous globs
-        words: ['咔嚓!', '蛋芯涌出!', '酥掉渣!', '超滑嫩!'],
-        kneadWord: '奶芯涂开!',
-        wordColor: '#c96a08',
-        coreBase: ['#fffce8', '#ffe57a', '#f7b731', '#c76d0e'],
-        coreSwirl: 'rgba(196, 98, 12, 0.35)',
-        crumbColors: ['#e8b668', '#c98838', '#f5d494', '#a6621c'],
-        crackRim: 'rgba(255, 244, 210, 0.85)',
-        crackDark: 'rgba(92, 46, 12, 0.82)',
-        bagBeads: false
+        crumbColors: ['#e8b668', '#c98838', '#f5d494', '#a6621c']
       },
       peach: {
         name: '爆汁水蜜桃',
-        sub: '按住压裂嫩桃皮 · 清甜桃汁顺着裂缝流成水洼',
-        oozeLabel: '流汁度',
+        tag: '嫩白桃肉 · 透明粉桃汁',
+        bagTitle: '水蜜桃',
+        bagSeal: '爆汁',
+        bagSub: 'HONEY PEACH',
         src: 'assets/peach.webp',
+        coreSrc: 'assets/core_peach.webp',
+        crackRim: 'rgba(255, 248, 250, 0.86)',
+        crackDark: 'rgba(138, 52, 72, 0.78)',
+        fluid: {
+          thinRGB: [255, 198, 212],  // Crystal-clear shimmering pale-pink juice
+          thickRGB: [242, 108, 144], // Juicy rose-peach nectar pool
+          specBoost: 1.35,           // Super glossy watery highlight!
+          opacityMax: 0.68,          // Translucent watery nectar letting real peach pulp show through!
+          spread: 0.52,              // Watery juice flows fast & wide across bag!
+          eruptBias: 0.25,
+          amountPerPress: 1.45
+        },
+        beads: { colors: ['#fff5f7', '#ffd6e0', '#ffb3c6', '#ffffff'], count: 80 },
         crumbStyle: 'juicy',
-        oozeType: 'watery', // Translucent shimmering pink peach juice streaming & pooling!
-        oozeColors: ['rgba(255, 166, 188, 0.72)', 'rgba(255, 118, 152, 0.62)', 'rgba(255, 224, 232, 0.78)'],
-        puddleColor: 'rgba(255, 148, 174, 0.56)',
-        puddleEdge: 'rgba(224, 76, 112, 0.32)',
-        viscosity: 0.92, // Watery juice runs fast and spreads wide!
-        words: ['咔嚓!', '流汁啦!', '好多汁!', '噗滋!'],
-        kneadWord: '汁水四溢!',
-        wordColor: '#e05375',
-        coreBase: ['#fff5f7', '#ffc2d1', '#ff7597', '#e03e66'],
-        coreSwirl: 'rgba(255, 232, 238, 0.72)',
-        crumbColors: ['#ff9bb3', '#ff5c84', '#ffe4ec'],
-        crackRim: 'rgba(255, 248, 250, 0.84)',
-        crackDark: 'rgba(130, 48, 66, 0.74)',
-        bagBeads: true
-      },
-      salted_egg: {
-        name: '流油咸鸭蛋',
-        sub: '压裂硬蛋壳 · 金红咸蛋黄油汩汩渗出成油洼',
-        oozeLabel: '流红油',
-        src: 'assets/salted_egg.webp',
-        crumbStyle: 'shard',
-        oozeType: 'oil', // Glistening amber-orange salted egg oil + sandy yolk globs!
-        oozeColors: ['#ff9914', '#eb5b07', '#ffd659'],
-        puddleColor: 'rgba(248, 134, 18, 0.68)',
-        puddleEdge: 'rgba(196, 68, 4, 0.42)',
-        viscosity: 0.76,
-        words: ['咔哒!', '冒红油!', '蛋黄流了!', '咔咔!'],
-        kneadWord: '油润起沙!',
-        wordColor: '#e86a17',
-        coreBase: ['#fff4b8', '#ffad26', '#f26b10', '#c44505'],
-        coreSwirl: 'rgba(255, 224, 120, 0.65)',
-        crumbColors: ['#c8ddd2', '#a8c4b6', '#e6f2eb'],
-        crackRim: 'rgba(245, 255, 248, 0.85)',
-        crackDark: 'rgba(42, 62, 54, 0.82)',
-        bagBeads: true
+        crumbColors: ['#ffb8c9', '#ff85a2', '#ffe5ec']
       },
       blueberry: {
         name: '爆浆大蓝莓',
-        sub: '啪一声捏破果皮 · 浓稠蓝莓紫浆与嫩绿果肉爆出',
-        oozeLabel: '爆莓浆',
+        tag: '嫩绿果肉 · 浓稠紫莓浆',
+        bagTitle: '大蓝莓',
+        bagSeal: '爆浆',
+        bagSub: 'BLUEBERRY',
         src: 'assets/blueberry.webp',
+        coreSrc: 'assets/core_blueberry.webp',
+        crackRim: 'rgba(218, 232, 255, 0.84)',
+        crackDark: 'rgba(24, 32, 64, 0.90)',
+        fluid: {
+          thinRGB: [148, 92, 214],   // Translucent violet berry juice
+          thickRGB: [72, 28, 128],   // Deep glossy purple blueberry jam
+          specBoost: 1.15,
+          opacityMax: 0.88,
+          spread: 0.36,
+          eruptBias: 0.35,
+          amountPerPress: 1.25
+        },
+        beads: { colors: ['#edf5d5', '#c8e08e', '#866ec7', '#f7f9f2'], count: 72 },
         crumbStyle: 'juicy',
-        oozeType: 'jam', // Thick glossy deep-purple blueberry jam + pale green pulp!
-        oozeColors: ['rgba(104, 72, 198, 0.85)', 'rgba(176, 224, 118, 0.88)', 'rgba(72, 46, 152, 0.82)'],
-        puddleColor: 'rgba(98, 68, 188, 0.68)',
-        puddleEdge: 'rgba(56, 32, 128, 0.45)',
-        viscosity: 0.74,
-        words: ['啪!', '爆紫浆!', '噗滋!', '果肉爆了!'],
-        kneadWord: '满手莓浆!',
-        wordColor: '#5664c9',
-        coreBase: ['#f4fce3', '#d4ed9c', '#98c76b', '#5d53a8'],
-        coreSwirl: 'rgba(116, 86, 196, 0.55)',
-        crumbColors: ['#5c729c', '#b9e07e', '#7b68d6'],
-        crackRim: 'rgba(218, 232, 255, 0.78)',
-        crackDark: 'rgba(24, 32, 64, 0.84)',
-        bagBeads: false
+        crumbColors: ['#5c729c', '#b9e07e', '#7b68d6']
       },
       donut: {
-        name: '脆皮巧克力甜甜圈',
-        sub: '啪嚓压碎巧克力蜡壳 · 蓬松草莓奶油挤出来',
-        oozeLabel: '爆奶油',
+        name: '脆皮甜甜圈',
+        tag: '松软面包 · 爆浆草莓奶油',
+        bagTitle: '甜甜圈',
+        bagSeal: '脆壳',
+        bagSub: 'CHOCO DONUT',
         src: 'assets/donut.webp',
-        crumbStyle: 'shard',
-        oozeType: 'cream', // Thick fluffy glossy pink/white whipped cream ribbons!
-        oozeColors: ['#fff5f8', '#ffb3ce', '#ffe4ee'],
-        puddleColor: 'rgba(255, 224, 236, 0.90)',
-        puddleEdge: 'rgba(226, 134, 168, 0.45)',
-        viscosity: 0.32, // Thick whipped cream holds chunky shape
-        words: ['啪嚓!', '爆奶油!', '咔嚓!', '嘎嘣脆!'],
-        kneadWord: '奶油拌碎壳!',
-        wordColor: '#8c3a1c',
-        coreBase: ['#ffffff', '#ffe6ef', '#ffb3cc', '#e87ca0'],
-        coreSwirl: 'rgba(255, 245, 230, 0.72)',
-        crumbColors: ['#4a2212', '#6b351e', '#ff9ec2', '#fde68a', '#93c5fd'],
-        crackRim: 'rgba(255, 230, 212, 0.72)',
-        crackDark: 'rgba(30, 12, 4, 0.88)',
-        bagBeads: false
+        coreSrc: 'assets/core_donut.webp',
+        crackRim: 'rgba(255, 228, 206, 0.78)',
+        crackDark: 'rgba(28, 12, 4, 0.92)',
+        fluid: {
+          thinRGB: [255, 228, 238],  // Fluffy pale strawberry-milk cream
+          thickRGB: [248, 146, 184], // Rich whipped strawberry cream
+          specBoost: 0.72,
+          opacityMax: 0.96,
+          spread: 0.16,              // Thick whipped cream holds chunky shape
+          eruptBias: 0.35,
+          amountPerPress: 1.15
+        },
+        beads: { colors: ['#522412', '#ff9ec2', '#fde68a', '#93c5fd', '#fff5f8'], count: 85 },
+        crumbStyle: 'shell',
+        crumbColors: ['#4a2212', '#6b351e', '#ff9ec2', '#fde68a']
       },
       pineapple: {
         name: '酥脆菠萝包',
-        sub: '嘎吱压碎金黄酥皮 · 冰火黄油奶芯涌出掉满桌渣',
-        oozeLabel: '爆黄油',
+        tag: '拉丝奶包 · 冰火厚黄油',
+        bagTitle: '菠萝包',
+        bagSeal: '冰火',
+        bagSub: 'PINEAPPLE BUN',
         src: 'assets/pineapple.webp',
+        coreSrc: 'assets/core_pineapple.webp',
+        crackRim: 'rgba(255, 245, 214, 0.88)',
+        crackDark: 'rgba(104, 54, 14, 0.86)',
+        fluid: {
+          thinRGB: [255, 246, 184],  // Translucent melted butter sheen
+          thickRGB: [248, 204, 72],  // Rich glossy golden thick butter
+          specBoost: 0.95,
+          opacityMax: 0.92,
+          spread: 0.24,
+          eruptBias: 0.55,
+          amountPerPress: 1.2
+        },
+        beads: { colors: ['#e3a548', '#c68128', '#f5cf86', '#a86418'], count: 88 },
         crumbStyle: 'flaky',
-        oozeType: 'butter', // Melted glossy golden butter-milk cream + settled cookie crumbs!
-        oozeColors: ['#fff2a6', '#fad269', '#fffbe0'],
-        puddleColor: 'rgba(252, 224, 118, 0.82)',
-        puddleEdge: 'rgba(196, 138, 32, 0.38)',
-        viscosity: 0.46,
-        words: ['嘎吱!', '黄油爆了!', '掉满桌渣!', '超香酥!'],
-        kneadWord: '酥皮拌黄油!',
-        wordColor: '#b86210',
-        coreBase: ['#fffef5', '#fff0b3', '#fad269', '#d6992b'],
-        coreSwirl: 'rgba(255, 255, 240, 0.75)',
-        crumbColors: ['#e0a143', '#c27c23', '#f2ca7e', '#9c5a14'],
-        crackRim: 'rgba(255, 245, 214, 0.82)',
-        crackDark: 'rgba(104, 54, 14, 0.80)',
-        bagBeads: false
+        crumbColors: ['#e0a143', '#c27c23', '#f2ca7e', '#9c5a14']
       }
     };
 
-    // ================= Preload Sprites & Persistent Fluid/Ooze Buffers =================
+    // ================= Asset Loader =================
     const SPRITE_SIZE = 512;
-    const SPILL_SIZE = 640; // Covers 1.5x area around the toy for juice puddles & spilled custard/crumbs!
-    const loadedImgs = {};
-
+    const loadedAssets = {};
     const origCanvas = document.createElement('canvas');
     origCanvas.width = SPRITE_SIZE; origCanvas.height = SPRITE_SIZE;
     const origCtx = origCanvas.getContext('2d', { willReadFrequently: true });
@@ -822,88 +856,321 @@
     coreCanvas.width = SPRITE_SIZE; coreCanvas.height = SPRITE_SIZE;
     const coreCtx = coreCanvas.getContext('2d');
 
-    // PERSISTENT LAYER 1: Juice puddles, spilled custard, red egg oil, and fallen pastry crumbs on table/bag!
-    const spillCanvas = document.createElement('canvas');
-    spillCanvas.width = SPILL_SIZE; spillCanvas.height = SPILL_SIZE;
-    const spillCtx = spillCanvas.getContext('2d');
+    // ================= TRUE 2D FLUID-HEIGHTMAP ENGINE (128x128) =================
+    // Renders continuous, organic glossy liquid sheets (molten yolk, juice, custard, cream)
+    // with real surface-normal specular lighting & Beer-Lambert optical translucency!
+    const FGRID = 128;
+    let fluidA = new Float32Array(FGRID * FGRID);
+    let fluidB = new Float32Array(FGRID * FGRID);
+    let fluidDirty = false;
+    let fluidHasContent = false;
 
-    // PERSISTENT LAYER 2: Thick filling bulging UP OVER cracked rims + finger-smeared juice/custard!
-    const topOozeCanvas = document.createElement('canvas');
-    topOozeCanvas.width = SPRITE_SIZE; topOozeCanvas.height = SPRITE_SIZE;
-    const topOozeCtx = topOozeCanvas.getContext('2d');
+    const fluidCanvas = document.createElement('canvas');
+    fluidCanvas.width = FGRID;
+    fluidCanvas.height = FGRID;
+    const fluidCtx = fluidCanvas.getContext('2d');
+    const fluidImgData = fluidCtx.createImageData(FGRID, FGRID);
+    const fluidPixels = fluidImgData.data;
 
-    function loadAllSprites() {
-      Object.keys(TOYS).forEach((k) => {
-        const img = new Image();
-        img.decoding = 'async';
-        img.onload = () => {
-          loadedImgs[k] = img;
-          if (k === currentToy && !spriteReady) setupToy(k, false);
-        };
-        img.src = TOYS[k].src;
-      });
+    // Fluid maps normalized space [-0.62 .. +0.62] -> [0 .. FGRID-1]
+    const FLUID_SPAN = 1.26;
+    function normToFluid(nx, ny) {
+      return {
+        fx: (nx / FLUID_SPAN + 0.5) * FGRID,
+        fy: (ny / FLUID_SPAN + 0.5) * FGRID
+      };
     }
 
-    // ================= Stage, Soft-Body & Fluid State =================
-    let W = window.innerWidth;
-    let H = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
-    let cx = W * 0.5;
-    let cy = H * 0.48;
-    let toyDrawSize = Math.min(W * 0.74, H * 0.43, 326);
+    function clearFluid() {
+      fluidA.fill(0);
+      fluidB.fill(0);
+      fluidPixels.fill(0);
+      fluidCtx.putImageData(fluidImgData, 0, 0);
+      fluidDirty = false;
+      fluidHasContent = false;
+    }
 
-    let currentToy = 'egg_tart';
-    let spriteReady = false;
-    let bagEnabled = true;
+    // Add organic liquid mass (e.g., burst from center cavity or crack)
+    function injectFluid(nx, ny, radiusNorm, amount) {
+      const { fx, fy } = normToFluid(nx, ny);
+      const rad = Math.max(2.5, (radiusNorm / FLUID_SPAN) * FGRID);
+      const r2 = rad * rad;
+      const x0 = Math.max(2, Math.floor(fx - rad));
+      const x1 = Math.min(FGRID - 3, Math.ceil(fx + rad));
+      const y0 = Math.max(2, Math.floor(fy - rad));
+      const y1 = Math.min(FGRID - 3, Math.ceil(fy + rad));
+      // Slight organic angular wobble so bursts are never circular!
+      const ph1 = Math.random() * 6.28, ph2 = Math.random() * 6.28;
+      for (let y = y0; y <= y1; y++) {
+        const dy = y - fy;
+        const row = y * FGRID;
+        for (let x = x0; x <= x1; x++) {
+          const dx = x - fx;
+          const ang = Math.atan2(dy, dx);
+          const wobble = 1.0 + 0.24 * Math.sin(ang * 3 + ph1) + 0.16 * Math.cos(ang * 5 + ph2);
+          const d2 = (dx * dx + dy * dy) / (r2 * wobble * wobble);
+          if (d2 < 1.0) {
+            const w = (1.0 - d2);
+            fluidA[row + x] = Math.min(2.6, fluidA[row + x] + amount * w * w);
+          }
+        }
+      }
+      fluidDirty = true;
+      fluidHasContent = true;
+    }
 
+    // Physically smear & push liquid along finger drag or 2-finger pinch!
+    function smearFluid(nx, ny, dvxNorm, dvyNorm, radiusNorm = 0.17) {
+      if (!fluidHasContent) return;
+      const { fx, fy } = normToFluid(nx, ny);
+      const rad = Math.max(4, (radiusNorm / FLUID_SPAN) * FGRID);
+      const r2 = rad * rad;
+      const vx = (dvxNorm / FLUID_SPAN) * FGRID * 1.45;
+      const vy = (dvyNorm / FLUID_SPAN) * FGRID * 1.45;
+      const x0 = Math.max(2, Math.floor(fx - rad));
+      const x1 = Math.min(FGRID - 3, Math.ceil(fx + rad));
+      const y0 = Math.max(2, Math.floor(fy - rad));
+      const y1 = Math.min(FGRID - 3, Math.ceil(fy + rad));
+
+      fluidB.set(fluidA);
+      for (let y = y0; y <= y1; y++) {
+        const dy = y - fy;
+        const row = y * FGRID;
+        for (let x = x0; x <= x1; x++) {
+          const dx = x - fx;
+          const d2 = (dx * dx + dy * dy) / r2;
+          if (d2 >= 1.0) continue;
+          const w = (1.0 - d2) * 0.78;
+          // Backward advection sampling to pull liquid seamlessly along thumb motion!
+          const sx = Math.max(1, Math.min(FGRID - 2, x - vx * w));
+          const sy = Math.max(1, Math.min(FGRID - 2, y - vy * w));
+          const ix = sx | 0, iy = sy | 0;
+          const tx = sx - ix, ty = sy - iy;
+          const i00 = iy * FGRID + ix;
+          const sample =
+            fluidA[i00] * (1 - tx) * (1 - ty) +
+            fluidA[i00 + 1] * tx * (1 - ty) +
+            fluidA[i00 + FGRID] * (1 - tx) * ty +
+            fluidA[i00 + FGRID + 1] * tx * ty;
+          // Slight lateral pile-up so liquid displaces realistically instead of vanishing
+          fluidB[row + x] = fluidA[row + x] * (1 - w * 0.85) + sample * (w * 0.92);
+        }
+      }
+      const tmp = fluidA; fluidA = fluidB; fluidB = tmp;
+      fluidDirty = true;
+    }
+
+    // Smooth relaxation & gravity creep inside the bag
+    function stepFluid(dt) {
+      if (!fluidHasContent) return;
+      const t = TOYS[currentToy].fluid;
+      const diff = Math.min(0.22, t.spread * dt * 2.1);
+      const grav = t.spread > 0.35 ? 0.045 * dt * 60 : 0.012 * dt * 60;
+      const boundSq = bagEnabled ? 0.44 * 0.44 : 0.48 * 0.48; // keep cleanly inside pouch interior
+      let maxVal = 0;
+
+      for (let y = 2; y < FGRID - 2; y++) {
+        const ny = (y / FGRID - 0.5) * FLUID_SPAN;
+        const row = y * FGRID;
+        for (let x = 2; x < FGRID - 2; x++) {
+          const idx = row + x;
+          const c = fluidA[idx];
+          const nx = (x / FGRID - 0.5) * FLUID_SPAN;
+          // Soft pouch wall containment (rounded square matching crinkled OPP bag interior)
+          const boxD = Math.max(Math.abs(nx), Math.abs(ny * 0.96));
+          if (bagEnabled && boxD > 0.47) {
+            fluidB[idx] = c * 0.72;
+            continue;
+          }
+          if (nx * nx + ny * ny > boundSq * 1.45) {
+            fluidB[idx] = c * 0.82;
+            continue;
+          }
+          const avg = (fluidA[idx - 1] + fluidA[idx + 1] + fluidA[idx - FGRID] * (1 + grav) + fluidA[idx + FGRID] * (1 - grav)) * 0.25;
+          // Surface tension: only diffuse thick fluid, keep crisp organic edge above threshold
+          const v = c > 0.04 || avg > 0.06 ? c + (avg - c) * diff : c * 0.96;
+          fluidB[idx] = v;
+          if (v > maxVal) maxVal = v;
+        }
+      }
+      const tmp = fluidA; fluidA = fluidB; fluidB = tmp;
+      if (maxVal > 0.05) fluidDirty = true;
+    }
+
+    // Photorealistic normal-mapped liquid shading (Optical Beer-Lambert depth + specular highlights + meniscus!)
+    function renderFluidTexture() {
+      if (!fluidDirty) return;
+      fluidDirty = false;
+      const cfg = TOYS[currentToy].fluid;
+      const tr = cfg.thinRGB[0], tg = cfg.thinRGB[1], tb = cfg.thinRGB[2];
+      const kr = cfg.thickRGB[0], kg = cfg.thickRGB[1], kb = cfg.thickRGB[2];
+      const specBoost = cfg.specBoost;
+      const opMax = cfg.opacityMax;
+
+      // Studio light from top-left matching wood_table & crinkled bag lighting
+      const lx = -0.52, ly = -0.62, lz = 0.58;
+      // Half-vector for Blinn-Phong glossy wet reflection (view = 0,0,1)
+      let hx = lx, hy = ly, hz = lz + 1.0;
+      const hLen = Math.hypot(hx, hy, hz);
+      hx /= hLen; hy /= hLen; hz /= hLen;
+
+      const TH = 0.085; // crisp liquid surface-tension iso-contour threshold!
+      for (let y = 1; y < FGRID - 1; y++) {
+        const row = y * FGRID;
+        for (let x = 1; x < FGRID - 1; x++) {
+          const idx = row + x;
+          const pIdx = idx * 4;
+          const h = fluidA[idx];
+          if (h <= TH) {
+            fluidPixels[pIdx + 3] = 0;
+            continue;
+          }
+
+          // Smooth anti-aliased meniscus edge
+          const edge = Math.min(1.0, (h - TH) / 0.14);
+          // Optical thickness (Beer-Lambert): thin edges are bright translucent, thick centers deep & saturated!
+          const depth = Math.min(1.0, (h - TH) / 0.92);
+          const depthCurve = Math.pow(depth, 0.78);
+
+          // Real surface normal from heightfield gradient
+          const gx = (fluidA[idx - 1] - fluidA[idx + 1]) * 3.4;
+          const gy = (fluidA[idx - FGRID] - fluidA[idx + FGRID]) * 3.4;
+          const nz = 1.0;
+          const invLen = 1.0 / Math.sqrt(gx * gx + gy * gy + nz * nz);
+          const nx = gx * invLen, ny = gy * invLen, nzn = nz * invLen;
+
+          const diffL = Math.max(0.0, nx * lx + ny * ly + nzn * lz);
+          const ndh = Math.max(0.0, nx * hx + ny * hy + nzn * hz);
+          const spec = Math.pow(ndh, 24) * 0.95 * specBoost + Math.pow(ndh, 6) * 0.14 * specBoost;
+
+          // Subtle meniscus darkening right at the bottom-right rim for physical thickness
+          const rimShade = (1.0 - edge) * 0.16;
+          const shade = 0.78 + 0.30 * diffL - rimShade;
+
+          let r = (tr + (kr - tr) * depthCurve) * shade + 255 * spec;
+          let g = (tg + (kg - tg) * depthCurve) * shade + 252 * spec;
+          let b = (tb + (kb - tb) * depthCurve) * shade + 244 * spec;
+
+          // Alpha: translucent glowing rim -> lush glossy body
+          const alpha = edge * (0.28 + (opMax - 0.28) * Math.pow(depth, 0.58) + spec * 0.42);
+
+          fluidPixels[pIdx] = r > 255 ? 255 : (r < 0 ? 0 : r);
+          fluidPixels[pIdx + 1] = g > 255 ? 255 : (g < 0 ? 0 : g);
+          fluidPixels[pIdx + 2] = b > 255 ? 255 : (b < 0 ? 0 : b);
+          fluidPixels[pIdx + 3] = Math.min(255, (alpha * 255) | 0);
+        }
+      }
+      fluidCtx.putImageData(fluidImgData, 0, 0);
+    }
+
+    // ================= Canvas & Physics State =================
+    const canvas = document.getElementById('stage');
+    const ctx = canvas.getContext('2d');
+    const counterLine = document.getElementById('counterLine');
+    const toyTitle = document.getElementById('toyTitle');
+    const gestureHint = document.getElementById('gestureHint');
+    const resetBtn = document.getElementById('resetBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const soundBtn = document.getElementById('soundBtn');
+    const soundIco = document.getElementById('soundIco');
+    const bagBtn = document.getElementById('bagBtn');
+    const bagLbl = document.getElementById('bagLbl');
+    const galleryBtn = document.getElementById('galleryBtn');
+    const galleryOverlay = document.getElementById('galleryOverlay');
+    const galleryGrid = document.getElementById('galleryGrid');
+    const closeGalleryBtn = document.getElementById('closeGalleryBtn');
+    const entryGate = document.getElementById('entryGate');
+    const startBtn = document.getElementById('startBtn');
+
+    let W = 390, H = 844, dpr = 2;
+    let cx = 195, cy = 422, toyDrawSize = 270;
+
+    let currentToy = 'salted_egg';
+    let assetsReady = false;
     let shards = [];
-    let initialShardCount = 24;
+    let initialShardCount = 26;
     let loosenedRatio = 0;
-    let oozeAmount = 0; // 0..100% how much juice/custard/cream has oozed out!
 
-    // Directional real-time hold-press deformation (feels heavy & physical under thumb!)
+    // Soft-body & pouch dynamics
     let coreSX = 1, coreSY = 1, coreSVX = 0, coreSVY = 0;
     let coreSpread = 1.0;
     let coreOffX = 0, coreOffY = 0, coreVOX = 0, coreVOY = 0;
-    let holdPressure = 0; // 0..1 smoothly ramps up while finger presses down!
-    let pressDirX = 0, pressDirY = 0;
+    let pinchAxisAngle = 0;
+    let pinchSquish = 0;
+    let holdPressure = 0;
     let shakeMag = 0, shakeX = 0, shakeY = 0;
 
-    // Active flowing liquid/custard runners that physically crawl outward & leave wet trails!
-    const fluidRunners = [];
     const activeFingers = new Map();
+    let lastPinchDist = null;
     const dimples = [];
     const microFX = [];
-    const floatWords = [];
     const bagBeads = [];
 
-    function initBagBeads() {
+    // ================= Preload All Photorealistic Assets =================
+    function preloadAll() {
+      const list = [
+        ['wood', 'assets/wood_table.webp'],
+        ['bag_back', 'assets/bag_back.webp'],
+        ['bag_front', 'assets/bag_front.webp']
+      ];
+      for (const k of TOY_ORDER) {
+        list.push([`outer_${k}`, TOYS[k].src]);
+        list.push([`core_${k}`, TOYS[k].coreSrc]);
+      }
+
+      let done = 0;
+      for (const [key, url] of list) {
+        const img = new Image();
+        img.onload = () => {
+          loadedAssets[key] = img;
+          done++;
+          if (key === `outer_${currentToy}` || key === `core_${currentToy}`) {
+            if (loadedAssets[`outer_${currentToy}`] && loadedAssets[`core_${currentToy}`] && !assetsReady) {
+              assetsReady = true;
+              setupToy(currentToy, false);
+            }
+          }
+          if (done === list.length && !assetsReady) {
+            assetsReady = true;
+            setupToy(currentToy, false);
+          }
+        };
+        img.src = url + '?v=6';
+      }
+    }
+
+    // ================= Realistic Bottom Bag Micro-Beads / Crushed Granules =================
+    function initBagBeads(toyKey) {
       bagBeads.length = 0;
-      for (let i = 0; i < 42; i++) {
+      const cfg = TOYS[toyKey].beads;
+      for (let i = 0; i < cfg.count; i++) {
+        // Pack densely along the bottom fold & lower corners of the crinkled pouch (just like photo-1!)
+        const t = Math.random();
+        const lx = (Math.random() - 0.5) * 0.72;
+        const arch = Math.abs(lx) * 0.14;
+        const ly = 0.28 + Math.random() * 0.12 - arch * 0.5 + (Math.abs(lx) > 0.26 ? -Math.random() * 0.12 : 0);
+        const col = cfg.colors[Math.floor(Math.random() * cfg.colors.length)];
         bagBeads.push({
-          lx: (Math.random() - 0.5) * 0.90,
-          ly: 0.41 + Math.random() * 0.12,
-          vx: 0, vy: 0,
-          r: 2.7 + Math.random() * 2.1
+          lx, ly, vx: 0, vy: 0,
+          r: 2.0 + Math.random() * 3.1,
+          aspect: 0.72 + Math.random() * 0.45,
+          rot: Math.random() * 3.14,
+          color: col,
+          isHighlight: col === '#f7cf48' || col === '#ff9ec2'
         });
       }
     }
-    initBagBeads();
 
-    // ================= Exact Voronoi Interlocking Slicer =================
+    // ================= Crisp Interlocking Voronoi Outer Shell Plates =================
     function clipPolyHalfPlane(poly, px, py, nx, ny) {
+      if (!poly.length) return [];
       const out = [];
       for (let i = 0; i < poly.length; i++) {
         const a = poly[i], b = poly[(i + 1) % poly.length];
         const da = (a.x - px) * nx + (a.y - py) * ny;
         const db = (b.x - px) * nx + (b.y - py) * ny;
-        if (da <= 0) {
-          out.push(a);
-          if (db > 0) {
-            const t = da / (da - db);
-            out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
-          }
-        } else if (db <= 0) {
+        if (da >= 0) out.push(a);
+        if ((da >= 0) !== (db >= 0)) {
           const t = da / (da - db);
           out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
         }
@@ -912,386 +1179,228 @@
     }
 
     function createShardFromPoly(poly, gen = 0, existingLoose = false) {
-      let minX = SPRITE_SIZE, minY = SPRITE_SIZE, maxX = 0, maxY = 0;
-      for (const p of poly) {
+      if (poly.length < 3) return null;
+      let minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9, area = 0, cxP = 0, cyP = 0;
+      for (let i = 0; i < poly.length; i++) {
+        const p = poly[i], q = poly[(i + 1) % poly.length];
+        const c = p.x * q.y - q.x * p.y;
+        area += c; cxP += (p.x + q.x) * c; cyP += (p.y + q.y) * c;
         if (p.x < minX) minX = p.x; if (p.y < minY) minY = p.y;
         if (p.x > maxX) maxX = p.x; if (p.y > maxY) maxY = p.y;
       }
-      minX = Math.max(0, Math.floor(minX) - 1);
-      minY = Math.max(0, Math.floor(minY) - 1);
-      maxX = Math.min(SPRITE_SIZE, Math.ceil(maxX) + 1);
-      maxY = Math.min(SPRITE_SIZE, Math.ceil(maxY) + 1);
-      const bw = maxX - minX, bh = maxY - minY;
-      if (bw < 6 || bh < 6) return null;
+      area *= 0.5;
+      if (Math.abs(area) < 420) return null;
+      cxP /= (6 * area); cyP /= (6 * area);
 
-      const tempCvs = document.createElement('canvas');
-      tempCvs.width = bw; tempCvs.height = bh;
-      const tctx = tempCvs.getContext('2d', { willReadFrequently: true });
-      tctx.beginPath();
-      tctx.moveTo(poly[0].x - minX, poly[0].y - minY);
-      for (let i = 1; i < poly.length; i++) tctx.lineTo(poly[i].x - minX, poly[i].y - minY);
-      tctx.closePath(); tctx.clip();
-      tctx.drawImage(origCanvas, -minX, -minY);
+      const bx = Math.max(0, Math.floor(minX) - 2);
+      const by = Math.max(0, Math.floor(minY) - 2);
+      const bw = Math.min(SPRITE_SIZE - bx, Math.ceil(maxX - bx) + 4);
+      const bh = Math.min(SPRITE_SIZE - by, Math.ceil(maxY - by) + 4);
+      if (bw < 10 || bh < 10) return null;
 
-      const idata = tctx.getImageData(0, 0, bw, bh).data;
-      let opaqueCount = 0, sumX = 0, sumY = 0;
-      for (let y = 0; y < bh; y += 2) {
-        for (let x = 0; x < bw; x += 2) {
-          if (idata[(y * bw + x) * 4 + 3] > 90) { opaqueCount++; sumX += x; sumY += y; }
-        }
-      }
-      if (opaqueCount < 18) return null;
+      // 1. Intact seamless plate (zero crack lines until fractured)
+      const imgIntact = document.createElement('canvas');
+      imgIntact.width = bw; imgIntact.height = bh;
+      const ic = imgIntact.getContext('2d');
+      ic.beginPath();
+      poly.forEach((p, idx) => idx === 0 ? ic.moveTo(p.x - bx, p.y - by) : ic.lineTo(p.x - bx, p.y - by));
+      ic.closePath();
+      ic.clip();
+      ic.drawImage(origCanvas, -bx, -by);
 
-      const centLocalX = sumX / opaqueCount;
-      const centLocalY = sumY / opaqueCount;
-      const restU = minX + centLocalX;
-      const restV = minY + centLocalY;
+      const sample = ic.getImageData(0, 0, bw, bh).data;
+      let opaque = 0;
+      for (let i = 3; i < sample.length; i += 16) if (sample[i] > 45) opaque++;
+      if (opaque < 12) return null;
 
-      const PAD = 8;
-      const brokenCvs = document.createElement('canvas');
-      brokenCvs.width = bw + PAD * 2; brokenCvs.height = bh + PAD * 2;
-      const bctx = brokenCvs.getContext('2d');
+      // 2. Crisp broken angular shell plate (matching photo-1 sharp shell edges + realistic shadow!)
+      const pad = 10;
+      const imgBroken = document.createElement('canvas');
+      imgBroken.width = bw + pad * 2; imgBroken.height = bh + pad * 2;
+      const bc = imgBroken.getContext('2d');
+      bc.save();
+      bc.shadowColor = 'rgba(42, 26, 12, 0.32)';
+      bc.shadowBlur = 5;
+      bc.shadowOffsetX = 1.5;
+      bc.shadowOffsetY = 2.8;
+      bc.drawImage(imgIntact, pad, pad);
+      bc.restore();
 
-      const edgeCvs = document.createElement('canvas');
-      edgeCvs.width = bw; edgeCvs.height = bh;
-      const ectx = edgeCvs.getContext('2d');
-      ectx.drawImage(tempCvs, 0, 0);
-      ectx.globalCompositeOperation = 'source-atop';
-      ectx.beginPath();
-      ectx.moveTo(poly[0].x - minX, poly[0].y - minY);
-      for (let i = 1; i < poly.length; i++) ectx.lineTo(poly[i].x - minX, poly[i].y - minY);
-      ectx.closePath();
-      ectx.lineWidth = 3.2; ectx.strokeStyle = TOYS[currentToy].crackDark; ectx.stroke();
-      ectx.lineWidth = 1.4; ectx.strokeStyle = TOYS[currentToy].crackRim; ectx.stroke();
+      const t = TOYS[currentToy];
+      bc.save();
+      bc.translate(pad, pad);
+      bc.beginPath();
+      poly.forEach((p, idx) => idx === 0 ? bc.moveTo(p.x - bx, p.y - by) : bc.lineTo(p.x - bx, p.y - by));
+      bc.closePath();
+      bc.clip();
+      // Subtle bright inner eggshell thickness rim + razor-sharp dark crack outline (like photo-1!)
+      bc.strokeStyle = t.crackRim;
+      bc.lineWidth = 2.6;
+      bc.stroke();
+      bc.strokeStyle = t.crackDark;
+      bc.lineWidth = 1.25;
+      bc.stroke();
+      bc.restore();
 
-      bctx.save();
-      bctx.shadowColor = 'rgba(48, 26, 10, 0.36)';
-      bctx.shadowBlur = 7; bctx.shadowOffsetX = 1.5; bctx.shadowOffsetY = 3.5;
-      bctx.drawImage(edgeCvs, PAD, PAD);
-      bctx.restore();
-
-      const rnx = (restU / SPRITE_SIZE) - 0.5;
-      const rny = (restV / SPRITE_SIZE) - 0.5;
+      const nx = cxP / SPRITE_SIZE - 0.5;
+      const ny = cyP / SPRITE_SIZE - 0.5;
+      const radius = Math.sqrt(Math.abs(area) / Math.PI) / SPRITE_SIZE;
 
       return {
-        poly, imgIntact: tempCvs, imgBroken: brokenCvs,
-        bw, bh, pad: PAD, anchorX: centLocalX, anchorY: centLocalY,
-        rnx, rny, nx: rnx, ny: rny, vx: 0, vy: 0,
-        rot: 0, vrot: 0, tilt: 1, loose: existingLoose, gen,
-        radius: Math.sqrt(opaqueCount * 4 / Math.PI) / SPRITE_SIZE
+        poly, bx, by, bw, bh, pad,
+        anchorX: cxP - bx, anchorY: cyP - by,
+        imgIntact, imgBroken,
+        rnx: nx, rny: ny,
+        nx, ny, vx: 0, vy: 0,
+        rot: 0, vrot: 0, tilt: 1,
+        radius, gen, loose: existingLoose
       };
     }
 
     function buildInterlockingShards() {
       shards = [];
-      const seeds = [{ x: 256 + (Math.random() - 0.5) * 26, y: 256 + (Math.random() - 0.5) * 26 }];
-      for (const ring of [{ count: 6, r: 82 }, { count: 11, r: 155 }, { count: 12, r: 222 }]) {
-        const off = Math.random() * Math.PI * 2;
-        for (let i = 0; i < ring.count; i++) {
-          const a = off + (i / ring.count) * Math.PI * 2 + (Math.random() - 0.5) * 0.24;
-          const rr = ring.r + (Math.random() - 0.5) * 26;
-          seeds.push({ x: 256 + Math.cos(a) * rr, y: 256 + Math.sin(a) * rr });
+      const seeds = [];
+      // 24 crisp angular plates (matches photo-1 shell piece scale!)
+      const rows = 5, cols = 5;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const sx = ((c + 0.5) / cols + (Math.random() - 0.5) * 0.14) * SPRITE_SIZE;
+          const sy = ((r + 0.5) / rows + (Math.random() - 0.5) * 0.14) * SPRITE_SIZE;
+          seeds.push({ x: sx, y: sy });
         }
       }
+      const box = [{ x: 0, y: 0 }, { x: SPRITE_SIZE, y: 0 }, { x: SPRITE_SIZE, y: SPRITE_SIZE }, { x: 0, y: SPRITE_SIZE }];
       for (let i = 0; i < seeds.length; i++) {
-        let poly = [{ x: 0, y: 0 }, { x: SPRITE_SIZE, y: 0 }, { x: SPRITE_SIZE, y: SPRITE_SIZE }, { x: 0, y: SPRITE_SIZE }];
-        const si = seeds[i];
+        let poly = box;
+        const a = seeds[i];
         for (let j = 0; j < seeds.length; j++) {
           if (i === j) continue;
-          const sj = seeds[j];
-          poly = clipPolyHalfPlane(poly, (si.x + sj.x) * 0.5, (si.y + sj.y) * 0.5, sj.x - si.x, sj.y - si.y);
+          const b = seeds[j];
+          poly = clipPolyHalfPlane(poly, (a.x + b.x) * 0.5, (a.y + b.y) * 0.5, a.x - b.x, a.y - b.y);
           if (poly.length < 3) break;
         }
-        if (poly.length < 3) continue;
-        const sh = createShardFromPoly(poly, 0, false);
-        if (sh) shards.push(sh);
+        const s = createShardFromPoly(poly, 0, false);
+        if (s) shards.push(s);
       }
       initialShardCount = Math.max(1, shards.length);
     }
 
     function splitShardInPlace(idx) {
-      const parent = shards[idx];
-      if (!parent || parent.gen >= 1 || shards.length >= 56) return false;
-      const ang = Math.random() * Math.PI * 2;
+      const s = shards[idx];
+      if (!s || s.gen >= 1 || s.radius < 0.055 || shards.length > 48) return false;
+      const cxT = s.bx + s.anchorX, cyT = s.by + s.anchorY;
+      const ang = Math.random() * Math.PI;
       const nx = Math.cos(ang), ny = Math.sin(ang);
-      const px = (parent.rnx + 0.5) * SPRITE_SIZE, py = (parent.rny + 0.5) * SPRITE_SIZE;
-      const polyA = clipPolyHalfPlane(parent.poly, px, py, nx, ny);
-      const polyB = clipPolyHalfPlane(parent.poly, px, py, -nx, -ny);
-      if (polyA.length < 3 || polyB.length < 3) return false;
-      const shA = createShardFromPoly(polyA, 1, true);
-      const shB = createShardFromPoly(polyB, 1, true);
-      if (!shA || !shB) return false;
-      const dxOff = parent.nx - parent.rnx, dyOff = parent.ny - parent.rny;
-      for (const [ch, dir] of [[shA, -1], [shB, 1]]) {
-        ch.nx = ch.rnx + dxOff + nx * dir * 0.022;
-        ch.ny = ch.rny + dyOff + ny * dir * 0.022;
-        ch.vx = parent.vx + nx * dir * 0.018;
-        ch.vy = parent.vy + ny * dir * 0.018;
-        ch.rot = parent.rot + dir * (0.07 + Math.random() * 0.14);
-        ch.vrot = dir * (0.08 + Math.random() * 0.12);
-      }
-      shards.splice(idx, 1, shA, shB);
+      const p1 = clipPolyHalfPlane(s.poly, cxT, cyT, nx, ny);
+      const p2 = clipPolyHalfPlane(s.poly, cxT, cyT, -nx, -ny);
+      const c1 = createShardFromPoly(p1, s.gen + 1, true);
+      const c2 = createShardFromPoly(p2, s.gen + 1, true);
+      if (!c1 || !c2) return false;
+
+      const ox = s.nx - s.rnx, oy = s.ny - s.rny;
+      c1.nx += ox; c1.ny += oy; c2.nx += ox; c2.ny += oy;
+      c1.rot = s.rot + (Math.random() - 0.5) * 0.16;
+      c2.rot = s.rot + (Math.random() - 0.5) * 0.16;
+      c1.vx = s.vx + nx * 0.018; c1.vy = s.vy + ny * 0.018;
+      c2.vx = s.vx - nx * 0.018; c2.vy = s.vy - ny * 0.018;
+      c1.vrot = (Math.random() - 0.5) * 0.25;
+      c2.vrot = (Math.random() - 0.5) * 0.25;
+      shards.splice(idx, 1, c1, c2);
       return true;
     }
 
-    // ================= Real-World Oozing Fluid & Filling Spill Engine =================
-    // Paints realistic glossy liquid puddles, streaming juice trails, thick bulging custard/cream
-    // globs, and settled flaky pastry crumbs onto persistent spillCanvas & topOozeCanvas!
-    function stampSpillBlob(normX, normY, radiusNorm, isCrumb = false) {
-      const t = TOYS[currentToy];
-      // Map toy normalized coords (-0.75..+0.75) -> spillCanvas (0..SPILL_SIZE)
-      const sx = (normX / 1.55 + 0.5) * SPILL_SIZE;
-      const sy = (normY / 1.55 + 0.5) * SPILL_SIZE;
-      const r = radiusNorm * (SPILL_SIZE / 1.55);
-
-      if (isCrumb) {
-        // Persistent fallen golden flaky pastry crumbs / shell fragments on table/bag!
-        const pal = t.crumbColors;
-        spillCtx.save();
-        spillCtx.translate(sx, sy);
-        spillCtx.rotate(Math.random() * 6.28);
-        spillCtx.fillStyle = pal[Math.floor(Math.random() * pal.length)];
-        spillCtx.beginPath();
-        spillCtx.moveTo(-r * 0.9, -r * 0.45);
-        spillCtx.lineTo(r * 0.85, -r * 0.25);
-        spillCtx.lineTo(r * 0.35, r * 0.78);
-        spillCtx.lineTo(-r * 0.7, r * 0.45);
-        spillCtx.closePath();
-        spillCtx.fill();
-        spillCtx.restore();
-        return;
-      }
-
-      // Glossy 3D liquid puddle / spilled custard / red egg oil / purple berry jam!
-      spillCtx.save();
-      const g = spillCtx.createRadialGradient(sx - r * 0.25, sy - r * 0.25, r * 0.08, sx, sy, r);
-      g.addColorStop(0, t.oozeColors[0]);
-      g.addColorStop(0.65, t.puddleColor);
-      g.addColorStop(0.92, t.puddleEdge);
-      g.addColorStop(1, 'rgba(255,255,255,0)');
-      spillCtx.fillStyle = g;
-      spillCtx.beginPath();
-      spillCtx.ellipse(sx, sy, r * (0.9 + Math.random() * 0.25), r * (0.85 + Math.random() * 0.25), Math.random() * 3.14, 0, Math.PI * 2);
-      spillCtx.fill();
-
-      // Realistic wet liquid specular highlight glint on the juice/custard!
-      spillCtx.fillStyle = t.oozeType === 'watery' || t.oozeType === 'oil'
-        ? 'rgba(255, 255, 255, 0.58)'
-        : 'rgba(255, 255, 255, 0.42)';
-      spillCtx.beginPath();
-      spillCtx.ellipse(sx - r * 0.26, sy - r * 0.26, r * 0.26, r * 0.11, -0.5, 0, Math.PI * 2);
-      spillCtx.fill();
-      spillCtx.restore();
-    }
-
-    // Thick oozing filling bulging UP THROUGH the cracks and smearing over broken crust edges!
-    function stampTopOoze(normX, normY, radiusNorm) {
-      const t = TOYS[currentToy];
-      const u = (normX + 0.5) * SPRITE_SIZE;
-      const v = (normY + 0.5) * SPRITE_SIZE;
-      const r = radiusNorm * SPRITE_SIZE;
-      if (u < -r || u > SPRITE_SIZE + r || v < -r || v > SPRITE_SIZE + r) return;
-
-      topOozeCtx.save();
-      // Subtle 3D contact shadow under thick custard/cream/yolk so it visibly bulges ABOVE the broken shell!
-      if (t.oozeType !== 'watery') {
-        topOozeCtx.fillStyle = 'rgba(72, 36, 12, 0.20)';
-        topOozeCtx.beginPath();
-        topOozeCtx.ellipse(u + r * 0.12, v + r * 0.18, r * 0.96, r * 0.88, 0, 0, Math.PI * 2);
-        topOozeCtx.fill();
-      }
-
-      const g = topOozeCtx.createRadialGradient(u - r * 0.25, v - r * 0.28, r * 0.08, u, v, r);
-      g.addColorStop(0, t.oozeColors[2] || t.oozeColors[0]);
-      g.addColorStop(0.52, t.oozeColors[0]);
-      g.addColorStop(0.88, t.oozeColors[1]);
-      g.addColorStop(1, 'rgba(255,255,255,0)');
-      topOozeCtx.fillStyle = g;
-      topOozeCtx.beginPath();
-      topOozeCtx.ellipse(u, v, r * (0.92 + Math.random() * 0.22), r * (0.86 + Math.random() * 0.22), Math.random() * 3.14, 0, Math.PI * 2);
-      topOozeCtx.fill();
-
-      // Glossy 3D wet highlight so the squeezed-out custard/yolk/cream/juice looks plump & wet!
-      topOozeCtx.fillStyle = t.oozeType === 'watery' ? 'rgba(255, 255, 255, 0.68)' : 'rgba(255, 255, 255, 0.54)';
-      topOozeCtx.beginPath();
-      topOozeCtx.ellipse(u - r * 0.28, v - r * 0.28, r * 0.28, r * 0.12, -0.48, 0, Math.PI * 2);
-      topOozeCtx.fill();
-      topOozeCtx.restore();
-    }
-
-    // Launch real physical flowing fluid/custard runners that visibly creep outward from cracks & past the rim!
-    function launchFluidOozing(originNX, originNY, intensity = 1.0) {
-      const t = TOYS[currentToy];
-      const vis = t.viscosity; // high = watery juice (fast & long streams); low = thick custard/cream (plump slow globs)
-      const count = Math.round((vis > 0.65 ? 6 : 4) * intensity);
-
-      // 1. Immediately bulge thick filling UP through the crack right where you pressed!
-      const bulgeCount = vis < 0.55 ? 4 : 3;
-      for (let i = 0; i < bulgeCount; i++) {
-        const bx = originNX + (Math.random() - 0.5) * 0.14;
-        const by = originNY + (Math.random() - 0.5) * 0.14;
-        stampTopOoze(bx, by, (vis < 0.55 ? 0.072 : 0.056) * (0.82 + Math.random() * 0.42));
-      }
-
-      // 2. Spawn physical flowing streams/blobs creeping outward PAST the outer rim (r > 0.42) onto the table/bag!
-      for (let i = 0; i < count; i++) {
-        const baseAng = Math.hypot(originNX, originNY) > 0.08
-          ? Math.atan2(originNY, originNX) + (Math.random() - 0.5) * 1.15
-          : Math.random() * Math.PI * 2;
-        const startDist = Math.max(0.24, Math.hypot(originNX, originNY));
-        const sx = Math.cos(baseAng) * startDist * 0.85 + originNX * 0.15;
-        const sy = Math.sin(baseAng) * startDist * 0.85 + originNY * 0.15;
-        // Ensure velocity carries juice/oil/custard clearly beyond r=0.42 edge!
-        const speed = (0.017 + vis * 0.022) * (0.8 + Math.random() * 0.45) * Math.min(1.4, intensity);
-        fluidRunners.push({
-          nx: sx,
-          ny: sy,
-          vx: Math.cos(baseAng) * speed,
-          vy: Math.sin(baseAng) * speed + (vis > 0.7 ? 0.0028 : 0.001),
-          r: (vis < 0.5 ? 0.064 : 0.052) * (0.82 + Math.random() * 0.4),
-          life: 0.65 + vis * 0.50,
-          maxLife: 0.65 + vis * 0.50,
-          stampAccum: 0.05,
-          onTop: Math.random() < (vis < 0.55 ? 0.72 : 0.38)
-        });
-      }
-
-      // 3. For flaky pastries & hard shells, also leave persistent crumbs/fragments around the broken edge!
-      if (t.crumbStyle === 'flaky' || t.crumbStyle === 'shard') {
-        const crumbs = Math.round(7 * intensity);
-        for (let i = 0; i < crumbs; i++) {
-          const a = Math.random() * 6.28;
-          const dist = 0.41 + Math.random() * 0.22;
-          stampSpillBlob(Math.cos(a) * dist, Math.sin(a) * dist, 0.013 + Math.random() * 0.017, true);
-        }
-      }
-
-      oozeAmount = Math.min(100, oozeAmount + (vis > 0.65 ? 9 : 7) * intensity);
-    }
-
-    function buildCoreTexture(toyKey) {
-      const t = TOYS[toyKey];
+    // ================= Build Photorealistic Masked Core Texture =================
+    function buildPhotoCoreTexture(toyKey) {
+      const coreImg = loadedAssets[`core_${toyKey}`];
       coreCtx.clearRect(0, 0, SPRITE_SIZE, SPRITE_SIZE);
       coreCtx.drawImage(origCanvas, 0, 0);
       coreCtx.globalCompositeOperation = 'source-in';
 
-      const g = coreCtx.createRadialGradient(220, 210, 18, 256, 256, 228);
-      g.addColorStop(0, t.coreBase[0]); g.addColorStop(0.38, t.coreBase[1]);
-      g.addColorStop(0.75, t.coreBase[2]); g.addColorStop(1, t.coreBase[3]);
-      coreCtx.fillStyle = g;
+      if (coreImg) {
+        coreCtx.drawImage(coreImg, 0, 0, SPRITE_SIZE, SPRITE_SIZE);
+      }
+
+      // Subtle 3D volumetric shading so the real photographic inner flesh/egg-white looks plump & 3D!
+      const shade = coreCtx.createRadialGradient(215, 195, 36, 256, 256, 248);
+      shade.addColorStop(0, 'rgba(255, 255, 255, 0.12)');
+      shade.addColorStop(0.62, 'rgba(0, 0, 0, 0)');
+      shade.addColorStop(1, 'rgba(42, 26, 12, 0.26)');
+      coreCtx.fillStyle = shade;
       coreCtx.fillRect(0, 0, SPRITE_SIZE, SPRITE_SIZE);
-
-      for (let i = 0; i < 10; i++) {
-        const a = (i / 10) * Math.PI * 2;
-        const rx = 256 + Math.cos(a) * (42 + (i % 3) * 38);
-        const ry = 256 + Math.sin(a) * (42 + ((i + 1) % 3) * 36);
-        const rg = coreCtx.createRadialGradient(rx - 10, ry - 10, 4, rx, ry, 62);
-        rg.addColorStop(0, t.coreSwirl); rg.addColorStop(1, 'rgba(255,255,255,0)');
-        coreCtx.fillStyle = rg;
-        coreCtx.beginPath(); coreCtx.arc(rx, ry, 62, 0, Math.PI * 2); coreCtx.fill();
-      }
-
-      coreCtx.fillStyle = 'rgba(255, 255, 255, 0.52)';
-      coreCtx.beginPath(); coreCtx.ellipse(215, 200, 42, 16, -0.45, 0, Math.PI * 2); coreCtx.fill();
-      coreCtx.beginPath(); coreCtx.ellipse(302, 286, 26, 12, -0.35, 0, Math.PI * 2); coreCtx.fill();
-
-      if (toyKey === 'salted_egg') {
-        const yg = coreCtx.createRadialGradient(240, 244, 12, 256, 258, 124);
-        yg.addColorStop(0, '#ffe373'); yg.addColorStop(0.45, '#ff9d14');
-        yg.addColorStop(0.85, '#eb5b07'); yg.addColorStop(1, 'rgba(235, 91, 7, 0)');
-        coreCtx.fillStyle = yg;
-        coreCtx.beginPath(); coreCtx.arc(256, 258, 124, 0, Math.PI * 2); coreCtx.fill();
-        coreCtx.fillStyle = 'rgba(255, 252, 224, 0.78)';
-        coreCtx.beginPath(); coreCtx.ellipse(226, 228, 22, 10, -0.5, 0, Math.PI * 2); coreCtx.fill();
-      }
       coreCtx.globalCompositeOperation = 'source-over';
     }
 
     function setupToy(toyKey, playAudio = true) {
-      const img = loadedImgs[toyKey];
+      currentToy = toyKey;
+      const idx = TOY_ORDER.indexOf(toyKey);
       const t = TOYS[toyKey];
+      counterLine.textContent = `0${idx + 1} / 0${TOY_ORDER.length}`;
       toyTitle.textContent = t.name;
-      toySub.textContent = t.sub;
-      oozeLabel.textContent = t.oozeLabel;
-      resetBtn.classList.remove('recoat-ready');
-      dimples.length = 0; microFX.length = 0; floatWords.length = 0; fluidRunners.length = 0;
-      spillCtx.clearRect(0, 0, SPILL_SIZE, SPILL_SIZE);
-      topOozeCtx.clearRect(0, 0, SPRITE_SIZE, SPRITE_SIZE);
+      resetBtn.classList.remove('glow');
+      updateGalleryActive();
 
-      if (!img) { spriteReady = false; return; }
-      spriteReady = true;
+      dimples.length = 0;
+      microFX.length = 0;
+      clearFluid();
+      initBagBeads(toyKey);
+
+      const outerImg = loadedAssets[`outer_${toyKey}`];
+      if (!outerImg) return;
 
       origCtx.clearRect(0, 0, SPRITE_SIZE, SPRITE_SIZE);
-      origCtx.drawImage(img, 0, 0, SPRITE_SIZE, SPRITE_SIZE);
-      buildCoreTexture(toyKey);
+      origCtx.drawImage(outerImg, 0, 0, SPRITE_SIZE, SPRITE_SIZE);
+      buildPhotoCoreTexture(toyKey);
       buildInterlockingShards();
 
-      coreSX = 0.86; coreSY = 1.14; coreSVX = 0; coreSVY = 0;
+      coreSX = 0.88; coreSY = 1.12; coreSVX = 0; coreSVY = 0;
       coreSpread = 1.0; coreOffX = 0; coreOffY = 0; coreVOX = 0; coreVOY = 0;
-      holdPressure = 0; loosenedRatio = 0; oozeAmount = 0;
-      updateHUD();
+      pinchSquish = 0; holdPressure = 0; loosenedRatio = 0;
+      updateHint();
+
       if (playAudio) {
-        playFoley(toyKey, 'reset', 0.9);
-        triggerHaptic(26);
+        playFoley(toyKey, 'reset', 0.95);
+        triggerHaptic(24);
       }
     }
 
-    function updateHUD() {
+    function updateHint() {
       let looseScore = 0, looseCount = 0;
       for (const s of shards) {
         if (s.loose) { looseCount++; looseScore += s.gen >= 1 ? 1.0 : 0.65; }
       }
-      loosenedRatio = Math.min(1, looseScore / (initialShardCount * 1.32));
+      loosenedRatio = Math.min(1, looseScore / (initialShardCount * 1.25));
       const pct = Math.round(loosenedRatio * 100);
-      pctVal.textContent = `${pct}%`;
-      oozeVal.textContent = `${Math.round(oozeAmount)}%`;
-
-      const t = TOYS[currentToy];
       if (looseCount === 0) {
-        stagePill.textContent = '完整脆壳 · 按住压扁或双指捏爆';
-        stagePill.classList.remove('crushed');
+        gestureHint.textContent = '试试双指向中间挤 · 单指按住压裂外壳';
       } else if (pct < 45) {
-        stagePill.textContent = `壳已压裂 · ${t.oozeLabel}正从裂缝涌出！`;
-        stagePill.classList.remove('crushed');
-      } else if (pct < 80) {
-        stagePill.textContent = '继续按压揉捏 · 汁水/内馅越挤越多';
-        stagePill.classList.add('crushed');
+        gestureHint.textContent = '咔嚓裂开了！继续按压揉捏挤出流心';
+      } else if (pct < 82) {
+        gestureHint.textContent = '按住滑动画圈 · 把流心和碎壳揉匀';
       } else {
-        stagePill.textContent = '✨ 彻底捏爆拌匀！滑动手指涂抹揉捏';
-        stagePill.classList.add('crushed');
+        gestureHint.textContent = '彻底捏爆啦 · 随时点击重捏或切换下一个';
       }
-      resetBtn.classList.toggle('recoat-ready', pct >= 76);
-    }
-
-    // ================= Micro-FX & Screen Coords =================
-    function spawnSubtleFX(x, y, count = 6, forceJuice = false) {
-      const t = TOYS[currentToy];
-      const useFlake = !forceJuice && (t.crumbStyle === 'flaky' || t.crumbStyle === 'shard');
-      const pal = useFlake ? t.crumbColors : t.oozeColors;
-      for (let i = 0; i < count; i++) {
-        const a = Math.random() * 6.28;
-        const sp = 1.4 + Math.random() * 3.0;
-        microFX.push({
-          x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.5,
-          r: useFlake ? (2.2 + Math.random() * 3.4) : (2.6 + Math.random() * 4.2),
-          rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3,
-          isFlake: useFlake, color: pal[i % pal.length], life: 1
-        });
-      }
-    }
-
-    function spawnWord(x, y, custom = null) {
-      const t = TOYS[currentToy];
-      const text = custom || t.words[Math.floor(Math.random() * t.words.length)];
-      floatWords.push({ x: x + (Math.random() - 0.5) * 26, y: y - 24, vy: -1.35, text, color: t.wordColor, life: 1 });
-      if (floatWords.length > 6) floatWords.shift();
+      resetBtn.classList.toggle('glow', pct >= 76);
     }
 
     function rattleBeads(power = 1) {
       if (!bagEnabled) return;
       for (const b of bagBeads) {
-        b.vx += (Math.random() - 0.5) * 0.04 * power;
-        b.vy -= (0.014 + Math.random() * 0.028) * power;
+        b.vx += (Math.random() - 0.5) * 0.038 * power;
+        b.vy -= (0.012 + Math.random() * 0.024) * power;
+      }
+    }
+
+    function spawnMicroCrumbs(x, y, count = 6) {
+      const t = TOYS[currentToy];
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * 6.28;
+        const sp = 1.2 + Math.random() * 2.6;
+        microFX.push({
+          x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.2,
+          r: 2.0 + Math.random() * 2.8,
+          rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3,
+          color: t.crumbColors[i % t.crumbColors.length], life: 1
+        });
       }
     }
 
@@ -1303,12 +1412,23 @@
       };
     }
 
-    // ================= Core Crush, Ooze & Hold-Press Physics =================
-    function pressCrushAt(px, py, radiusNorm = 0.25, isPalm = false) {
-      if (!spriteReady) return;
+    // ================= Real-World Crush, Burst & Fluid Injection =================
+    function burstFluidAt(nx, ny, strength = 1.0) {
+      const cfg = TOYS[currentToy].fluid;
+      // Blend press location with center cavity so salted egg yolk / peach juice bursts authentically from inside!
+      const bx = nx * (1 - cfg.eruptBias * 0.65);
+      const by = ny * (1 - cfg.eruptBias * 0.65);
+      injectFluid(bx, by, 0.14 + Math.random() * 0.06, cfg.amountPerPress * strength);
+      // Secondary organic lobe oozing sideways from the crack
+      const a = Math.atan2(ny, nx) + (Math.random() - 0.5) * 1.4;
+      injectFluid(bx + Math.cos(a) * 0.09, by + Math.sin(a) * 0.09, 0.10 + Math.random() * 0.05, cfg.amountPerPress * 0.72 * strength);
+    }
+
+    function pressCrushAt(px, py, radiusNorm = 0.25, isPinchBurst = false) {
+      if (!assetsReady) return;
       ensureAudio();
       const { nx, ny } = screenToNorm(px, py);
-      if (!isPalm && Math.hypot(nx, ny) > 0.56) return;
+      if (!isPinchBurst && Math.hypot(nx, ny) > 0.56) return;
 
       let newlyCracked = 0, newlySubSplit = 0, nudgedLoose = 0;
 
@@ -1320,78 +1440,71 @@
 
         const dirX = d > 0.005 ? dx / d : Math.cos(Math.random() * 6.28);
         const dirY = d > 0.005 ? dy / d : Math.sin(Math.random() * 6.28);
-        const strength = Math.max(0.22, 1 - d / (radiusNorm + 0.14));
+        const strength = Math.max(0.24, 1 - d / (radiusNorm + 0.14));
 
         if (!s.loose) {
           s.loose = true;
-          s.vx += dirX * 0.036 * strength + (Math.random() - 0.5) * 0.012;
-          s.vy += dirY * 0.036 * strength + (Math.random() - 0.5) * 0.012;
+          // Push cracked shell plates outward so the real white egg-white & molten yolk show right in the gap!
+          s.vx += dirX * 0.045 * strength + (Math.random() - 0.5) * 0.012;
+          s.vy += dirY * 0.045 * strength + (Math.random() - 0.5) * 0.012;
           s.vrot += (Math.random() - 0.5) * 0.34 * strength;
-          s.tilt = 0.86;
+          s.tilt = 0.88;
           newlyCracked++;
-        } else if (s.gen === 0 && (d < radiusNorm * 0.68 || isPalm) && newlySubSplit < (isPalm ? 4 : 2)) {
+        } else if (s.gen === 0 && (d < radiusNorm * 0.70 || isPinchBurst) && newlySubSplit < (isPinchBurst ? 4 : 2)) {
           if (splitShardInPlace(i)) newlySubSplit++;
           else {
-            s.vx += dirX * 0.028 * strength; s.vy += dirY * 0.028 * strength;
+            s.vx += dirX * 0.032 * strength; s.vy += dirY * 0.032 * strength;
             s.vrot += (Math.random() - 0.5) * 0.28; nudgedLoose++;
           }
         } else {
-          s.vx += dirX * 0.026 * strength; s.vy += dirY * 0.026 * strength;
+          s.vx += dirX * 0.030 * strength; s.vy += dirY * 0.030 * strength;
           s.vrot += (Math.random() - 0.5) * 0.24; nudgedLoose++;
         }
       }
 
-      const squishBoost = 1 + loosenedRatio * 0.7;
-      coreSVX += (isPalm ? 6.2 : 3.6) * squishBoost;
-      coreSVY -= (isPalm ? 5.2 : 3.0) * squishBoost;
-      coreVOX -= nx * 2.8;
-      coreVOY -= ny * 2.8;
-      pressDirX = nx; pressDirY = ny;
+      const squishBoost = 1 + loosenedRatio * 0.65;
+      coreSVX += (isPinchBurst ? 6.4 : 3.4) * squishBoost;
+      coreSVY -= (isPinchBurst ? 5.2 : 2.8) * squishBoost;
+      coreVOX -= nx * 2.4;
+      coreVOY -= ny * 2.4;
 
-      dimples.push({ nx, ny, r: toyDrawSize * (isPalm ? 0.28 : 0.18), depth: isPalm ? 1.0 : 0.95 });
-      if (dimples.length > 6) dimples.shift();
-      rattleBeads(isPalm ? 2.4 : 1.1);
+      dimples.push({ nx, ny, r: toyDrawSize * (isPinchBurst ? 0.28 : 0.18), depth: 0.95 });
+      if (dimples.length > 5) dimples.shift();
+      rattleBeads(isPinchBurst ? 2.2 : 1.0);
 
-      // REAL-WORLD PHYSICS: Crushing ALWAYS squeezes out real juice / egg custard / oil / jam / cream!
       if (newlyCracked > 0) {
-        launchFluidOozing(nx, ny, isPalm ? 1.8 : 1.15);
-        shakeMag = Math.max(shakeMag, isPalm ? 7.0 : 4.8);
-        spawnSubtleFX(px, py, isPalm ? 14 : 9, false);
-        playFoley(currentToy, 'crack', isPalm ? 1.15 : 1.0);
+        burstFluidAt(nx, ny, isPinchBurst ? 1.55 : 0.95);
+        shakeMag = Math.max(shakeMag, isPinchBurst ? 6.2 : 4.2);
+        spawnMicroCrumbs(px, py, isPinchBurst ? 10 : 6);
+        playFoley(currentToy, 'crack', isPinchBurst ? 1.15 : 1.0);
         triggerHaptic(16);
-        spawnWord(px, py);
       } else if (newlySubSplit > 0) {
-        launchFluidOozing(nx, ny, isPalm ? 1.5 : 1.0);
-        shakeMag = Math.max(shakeMag, 4.0);
-        spawnSubtleFX(px, py, 8, false);
+        burstFluidAt(nx, ny, isPinchBurst ? 1.35 : 0.85);
+        shakeMag = Math.max(shakeMag, 3.6);
+        spawnMicroCrumbs(px, py, 5);
         playFoley(currentToy, 'subcrush', 0.95);
         triggerHaptic(20);
-        spawnWord(px, py);
       } else if (nudgedLoose > 0) {
-        // Squeezing the already-crushed squishy squeezes EVEN MORE juice/custard out!
-        launchFluidOozing(nx, ny, 0.85);
-        shakeMag = Math.max(shakeMag, 2.0);
-        spawnSubtleFX(px, py, 7, true);
-        playFoley(currentToy, 'knead', 0.95);
+        burstFluidAt(nx, ny, 0.72);
+        shakeMag = Math.max(shakeMag, 1.8);
+        playFoley(currentToy, 'knead', 0.92);
         triggerHaptic(26);
-        if (Math.random() < 0.6) spawnWord(px, py, TOYS[currentToy].kneadWord);
       }
-      updateHUD();
+      updateHint();
     }
 
-    // Continuous finger kneading + smearing juice/custard/jam directly under your thumb!
+    // Continuous kneading + real fluid smearing under finger!
     let lastKneadSoundTs = 0;
-    let lastPinchDist = null;
     function kneadMove(px, py, dvx, dvy) {
-      if (!spriteReady) return;
+      if (!assetsReady) return;
       const { nx, ny } = screenToNorm(px, py);
       if (Math.hypot(nx, ny) > 0.62) return;
       const spd = Math.hypot(dvx, dvy);
       if (spd < 1.2) return;
 
-      pressDirX = nx; pressDirY = ny;
-      const normVX = dvx / (toyDrawSize * coreSpread);
-      const normVY = dvy / (toyDrawSize * coreSpread);
+      const effSize = toyDrawSize * coreSpread;
+      const normVX = dvx / effSize;
+      const normVY = dvy / effSize;
       const now = performance.now();
 
       let touchedLoose = 0, crackedOnRub = false;
@@ -1399,52 +1512,48 @@
         const s = shards[i];
         const dx = s.nx - nx, dy = s.ny - ny;
         const d = Math.hypot(dx, dy);
-        if (d > 0.24) continue;
-        if (!s.loose && spd > 5.5 && now - lastKneadSoundTs > 82) {
+        if (d > 0.25) continue;
+        if (!s.loose && spd > 5.2 && now - lastKneadSoundTs > 82) {
           s.loose = true; crackedOnRub = true;
-          s.vx += normVX * 0.48 + (dx / (d + 0.01)) * 0.02;
-          s.vy += normVY * 0.48 + (dy / (d + 0.01)) * 0.02;
-          s.vrot += (Math.random() - 0.5) * 0.24;
+          s.vx += normVX * 0.55 + (dx / (d + 0.01)) * 0.025;
+          s.vy += normVY * 0.55 + (dy / (d + 0.01)) * 0.025;
+          s.vrot += (Math.random() - 0.5) * 0.26;
         } else if (s.loose) {
-          const w = Math.exp(-(d * d) / 0.018);
-          s.vx += (normVX * 0.62 + (dx / (d + 0.01)) * 0.009) * w;
-          s.vy += (normVY * 0.62 + (dy / (d + 0.01)) * 0.009) * w;
-          s.vrot += (normVX * dy - normVY * dx) * 2.4 * w;
+          const w = Math.exp(-(d * d) / 0.020);
+          s.vx += (normVX * 0.68 + (dx / (d + 0.01)) * 0.012) * w;
+          s.vy += (normVY * 0.68 + (dy / (d + 0.01)) * 0.012) * w;
+          s.vrot += (normVX * dy - normVY * dx) * 2.5 * w;
           touchedLoose++;
         }
       }
 
-      // Dragging finger SMEARS glossy custard/juice/jam/yolk directly across the crushed pastry & table!
-      if (loosenedRatio > 0.05) {
-        if (Math.hypot(nx, ny) < 0.48) {
-          stampTopOoze(nx, ny, 0.036 + Math.min(0.028, spd * 0.0018));
+      // Physically smear & stretch the liquid heightmap directly along finger motion!
+      if (loosenedRatio > 0.04) {
+        smearFluid(nx, ny, normVX, normVY, 0.18);
+        if (Math.random() < 0.22) {
+          injectFluid(nx, ny, 0.09, TOYS[currentToy].fluid.amountPerPress * 0.18);
         }
-        if (Math.hypot(nx, ny) > 0.28 && Math.random() < 0.45) {
-          stampSpillBlob(nx, ny, 0.032 + Math.random() * 0.025, false);
-        }
-        oozeAmount = Math.min(100, oozeAmount + 0.35);
       }
 
-      coreVOX += dvx * 0.09;
-      coreVOY += dvy * 0.09;
+      coreVOX += dvx * 0.085;
+      coreVOY += dvy * 0.085;
 
       if (crackedOnRub) {
         lastKneadSoundTs = now;
-        launchFluidOozing(nx, ny, 0.9);
+        burstFluidAt(nx, ny, 0.85);
         playFoley(currentToy, 'crack', 0.92);
         triggerHaptic(22);
-        spawnSubtleFX(px, py, 6, false);
-        updateHUD();
-      } else if (touchedLoose > 0 && spd > 4.0 && now - lastKneadSoundTs > 105) {
+        spawnMicroCrumbs(px, py, 5);
+        updateHint();
+      } else if (touchedLoose > 0 && spd > 3.8 && now - lastKneadSoundTs > 105) {
         lastKneadSoundTs = now;
-        playFoley(currentToy, 'knead', Math.min(1, 0.48 + spd / 22));
+        playFoley(currentToy, 'knead', Math.min(1, 0.5 + spd / 22));
         triggerHaptic(40);
         rattleBeads(0.5);
-        updateHUD();
       }
     }
 
-    // ================= Touch & Multi-Touch (Supports 2-Finger Pinch Squeeze!) =================
+    // ================= Touch, 2-Finger Pinch & Mouse Controls =================
     let lastTouchTs = 0;
 
     canvas.addEventListener('touchstart', (e) => {
@@ -1452,12 +1561,13 @@
       e.preventDefault();
       for (let i = 0; i < e.changedTouches.length; i++) {
         const t = e.changedTouches[i];
-        activeFingers.set(t.identifier, { x: t.clientX, y: t.clientY, holdT: 0 });
-        pressCrushAt(t.clientX, t.clientY, 0.24, false);
+        activeFingers.set(t.identifier, { x: t.clientX, y: t.clientY });
+        pressCrushAt(t.clientX, t.clientY, 0.25, false);
       }
       if (activeFingers.size === 2) {
         const arr = Array.from(activeFingers.values());
         lastPinchDist = Math.hypot(arr[1].x - arr[0].x, arr[1].y - arr[0].y);
+        pinchAxisAngle = Math.atan2(arr[1].y - arr[0].y, arr[1].x - arr[0].x);
       }
     }, { passive: false });
 
@@ -1472,187 +1582,217 @@
           prev.x = t.clientX; prev.y = t.clientY;
         }
       }
-      // 2-Finger Pinch Squeeze -> MASSIVE JUICE & CUSTARD BURST!
-      if (activeFingers.size >= 2) {
+      // 2-Finger Pinch Squeeze ("试试双指向中间挤") — genuinely compresses & bursts center liquid!
+      if (activeFingers.size === 2) {
         const arr = Array.from(activeFingers.values());
-        const dist = Math.hypot(arr[1].x - arr[0].x, arr[1].y - arr[0].y);
-        if (lastPinchDist !== null && lastPinchDist - dist > 22) {
-          lastPinchDist = dist;
-          const midX = (arr[0].x + arr[1].x) * 0.5;
-          const midY = (arr[0].y + arr[1].y) * 0.5;
-          pressCrushAt(midX, midY, 0.36, true);
-        } else if (lastPinchDist === null || dist > lastPinchDist) {
-          lastPinchDist = dist;
+        const d = Math.hypot(arr[1].x - arr[0].x, arr[1].y - arr[0].y);
+        pinchAxisAngle = Math.atan2(arr[1].y - arr[0].y, arr[1].x - arr[0].x);
+        if (lastPinchDist !== null) {
+          const delta = lastPinchDist - d;
+          if (delta > 3) {
+            pinchSquish = Math.min(1, pinchSquish + delta * 0.012);
+          }
+          if (delta > 13) {
+            const mx = (arr[0].x + arr[1].x) * 0.5;
+            const my = (arr[0].y + arr[1].y) * 0.5;
+            pressCrushAt(mx, my, 0.36, true);
+            // Push fluid outward perpendicular to the pinch axis!
+            const perpA = pinchAxisAngle + Math.PI * 0.5;
+            const mn = screenToNorm(mx, my);
+            smearFluid(mn.nx, mn.ny, Math.cos(perpA) * 0.12, Math.sin(perpA) * 0.12, 0.24);
+            smearFluid(mn.nx, mn.ny, -Math.cos(perpA) * 0.12, -Math.sin(perpA) * 0.12, 0.24);
+            lastPinchDist = d;
+          }
         }
       }
     }, { passive: false });
 
-    canvas.addEventListener('touchend', (e) => {
-      lastTouchTs = performance.now();
-      for (let i = 0; i < e.changedTouches.length; i++) activeFingers.delete(e.changedTouches[i].identifier);
+    const endTouch = (e) => {
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        activeFingers.delete(e.changedTouches[i].identifier);
+      }
       if (activeFingers.size < 2) lastPinchDist = null;
-    }, { passive: true });
-    canvas.addEventListener('touchcancel', (e) => {
-      for (let i = 0; i < e.changedTouches.length; i++) activeFingers.delete(e.changedTouches[i].identifier);
-      if (activeFingers.size < 2) lastPinchDist = null;
-    }, { passive: true });
+    };
+    canvas.addEventListener('touchend', endTouch, { passive: false });
+    canvas.addEventListener('touchcancel', endTouch, { passive: false });
 
-    canvas.addEventListener('pointerdown', (e) => {
-      if (e.pointerType === 'touch' || performance.now() - lastTouchTs < 600) return;
-      e.preventDefault();
-      activeFingers.set('m', { x: e.clientX, y: e.clientY, holdT: 0 });
-      pressCrushAt(e.clientX, e.clientY, 0.24, false);
+    let mouseDown = false, mxPrev = 0, myPrev = 0;
+    canvas.addEventListener('mousedown', (e) => {
+      if (performance.now() - lastTouchTs < 600) return;
+      mouseDown = true; mxPrev = e.clientX; myPrev = e.clientY;
+      activeFingers.set('mouse', { x: e.clientX, y: e.clientY });
+      pressCrushAt(e.clientX, e.clientY, 0.25, false);
     });
-    canvas.addEventListener('pointermove', (e) => {
-      if (e.pointerType === 'touch' || !activeFingers.has('m')) return;
-      const prev = activeFingers.get('m');
-      kneadMove(e.clientX, e.clientY, e.clientX - prev.x, e.clientY - prev.y);
-      prev.x = e.clientX; prev.y = e.clientY;
+    window.addEventListener('mousemove', (e) => {
+      if (!mouseDown) return;
+      const f = activeFingers.get('mouse');
+      if (f) { f.x = e.clientX; f.y = e.clientY; }
+      kneadMove(e.clientX, e.clientY, e.clientX - mxPrev, e.clientY - myPrev);
+      mxPrev = e.clientX; myPrev = e.clientY;
     });
-    canvas.addEventListener('pointerup', () => activeFingers.delete('m'));
-    canvas.addEventListener('pointercancel', () => activeFingers.delete('m'));
+    window.addEventListener('mouseup', () => {
+      mouseDown = false;
+      activeFingers.delete('mouse');
+    });
 
-    // ================= UI Controls =================
-    function enterShop() {
-      ensureAudio();
-      playFoley(currentToy, 'crack', 0.9);
-      triggerHaptic(18);
-      welcomeMask.classList.add('gone');
+    // ================= UI Buttons & Gallery Sheet =================
+    function buildGallery() {
+      galleryGrid.innerHTML = '';
+      for (const k of TOY_ORDER) {
+        const t = TOYS[k];
+        const card = document.createElement('button');
+        card.className = 'gal-card';
+        card.dataset.toy = k;
+        card.innerHTML = `
+          <img src="${t.src}?v=6" alt="${t.name}" />
+          <div class="gal-name">${t.name}</div>
+          <div class="gal-tag">${t.tag}</div>
+        `;
+        card.addEventListener('click', () => {
+          ensureAudio();
+          setupToy(k, true);
+          galleryOverlay.classList.remove('open');
+        });
+        galleryGrid.appendChild(card);
+      }
+      updateGalleryActive();
     }
-    welcomeMask.addEventListener('click', enterShop);
-    welcomeMask.addEventListener('touchstart', (e) => { e.preventDefault(); enterShop(); }, { passive: false });
 
-    bakeryBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        ensureAudio();
-        const k = btn.getAttribute('data-toy');
-        if (!k || k === currentToy) return;
-        currentToy = k;
-        bakeryBtns.forEach((b) => b.classList.toggle('active', b === btn));
-        setupToy(k, true);
+    function updateGalleryActive() {
+      galleryGrid.querySelectorAll('.gal-card').forEach((c) => {
+        c.classList.toggle('active', c.dataset.toy === currentToy);
       });
+    }
+
+    function enterApp() {
+      ensureAudio();
+      entryGate.classList.add('hidden');
+      playFoley(currentToy, 'reset', 0.9);
+      triggerHaptic(24);
+    }
+    startBtn.addEventListener('click', enterApp);
+    startBtn.addEventListener('touchend', (e) => { e.preventDefault(); enterApp(); }, { passive: false });
+
+    galleryBtn.addEventListener('click', () => {
+      ensureAudio();
+      galleryOverlay.classList.add('open');
+    });
+    closeGalleryBtn.addEventListener('click', () => galleryOverlay.classList.remove('open'));
+    galleryOverlay.addEventListener('click', (e) => {
+      if (e.target === galleryOverlay) galleryOverlay.classList.remove('open');
     });
 
-    palmBtn.addEventListener('click', () => {
-      pressCrushAt(cx + (Math.random() - 0.5) * 30, cy + (Math.random() - 0.5) * 30, 0.36, true);
+    soundBtn.addEventListener('click', () => {
+      soundOn = !soundOn;
+      soundIco.textContent = soundOn ? '🔊' : '🔇';
+      soundBtn.classList.toggle('off', !soundOn);
+      if (soundOn) {
+        ensureAudio();
+        playFoley(currentToy, 'reset', 0.8);
+      } else if (keepAliveAudio && !keepAliveAudio.paused) {
+        keepAliveAudio.pause();
+      }
     });
-    resetBtn.addEventListener('click', () => { ensureAudio(); setupToy(currentToy, true); });
 
     bagBtn.addEventListener('click', () => {
       ensureAudio();
       bagEnabled = !bagEnabled;
-      bagBtn.classList.toggle('on', bagEnabled);
-      bagBtn.textContent = bagEnabled ? '🛍️ 袋装' : '🛍️ 裸捏';
-      const ac = ensureAudio();
-      if (ac) layerBagRustle(ac, ac.currentTime, 0.45);
+      bagLbl.textContent = bagEnabled ? '袋装' : '裸捏';
+      bagBtn.classList.toggle('off', !bagEnabled);
+      playFoley(currentToy, 'reset', 0.85);
       triggerHaptic(22);
     });
 
-    soundBtn.addEventListener('click', () => {
-      soundEnabled = !soundEnabled;
-      soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
-      if (soundEnabled) {
-        ensureAudio(); playFoley(currentToy, 'crack', 0.9); triggerHaptic(18);
-      } else if (keepAliveAudio && !keepAliveAudio.paused) {
-        try { keepAliveAudio.pause(); } catch (_) {}
-        keepAliveActive = false;
-      }
+    resetBtn.addEventListener('click', () => {
+      ensureAudio();
+      setupToy(currentToy, true);
     });
 
-    // ================= Physics Step (Hold-Press Squish + Flowing Liquid Runners!) =================
+    nextBtn.addEventListener('click', () => {
+      ensureAudio();
+      const idx = (TOY_ORDER.indexOf(currentToy) + 1) % TOY_ORDER.length;
+      setupToy(TOY_ORDER[idx], true);
+    });
+
+    // ================= Physics Step =================
     let holdOozeTick = 0;
     function step(dt) {
-      // Real-time continuous hold-press flattening!
+      const dt60 = Math.min(2.0, dt * 60);
       const isHolding = activeFingers.size > 0;
+
       if (isHolding) {
-        holdPressure = Math.min(1, holdPressure + dt * 5.2);
-        // Holding finger down continuously squeezes out more juice/custard every 0.24s!
+        holdPressure = Math.min(1, holdPressure + dt * 5.0);
         holdOozeTick += dt;
-        if (holdOozeTick > 0.24 && loosenedRatio > 0.04) {
+        if (holdOozeTick > 0.22 && loosenedRatio > 0.04) {
           holdOozeTick = 0;
-          const firstFinger = activeFingers.values().next().value;
-          const { nx, ny } = screenToNorm(firstFinger.x, firstFinger.y);
+          const first = activeFingers.values().next().value;
+          const { nx, ny } = screenToNorm(first.x, first.y);
           if (Math.hypot(nx, ny) < 0.52) {
-            launchFluidOozing(nx, ny, 0.65);
+            burstFluidAt(nx, ny, 0.58);
             playFoley(currentToy, 'knead', 0.72);
-            triggerHaptic(55);
-            updateHUD();
+            triggerHaptic(50);
           }
         }
       } else {
-        holdPressure = Math.max(0, holdPressure - dt * 6.5);
+        holdPressure = Math.max(0, holdPressure - dt * 6.0);
+        pinchSquish = Math.max(0, pinchSquish - dt * 4.5);
         holdOozeTick = 0;
       }
 
-      // Holding finger down visibly squashes the toy flatter & wider!
-      const targetSpread = 1.0 + loosenedRatio * 0.14 + holdPressure * 0.08;
-      coreSpread += (targetSpread - coreSpread) * Math.min(1, dt * 8);
+      // As you crush it, the taut upright egg relaxes into a soft wide mashed mound filling the bag (just like photo-1!)
+      const isEgg = currentToy === 'salted_egg';
+      const targetSpread = 1.0 + loosenedRatio * 0.20 + holdPressure * 0.07;
+      coreSpread += (targetSpread - coreSpread) * Math.min(1, dt * 7);
 
-      const targetSX = 1 + holdPressure * 0.07;
-      const targetSY = 1 - holdPressure * 0.06;
-      const springK = 185 - loosenedRatio * 68;
+      const mashWide = (isEgg ? 0.24 : 0.09) * loosenedRatio;
+      const mashFlat = (isEgg ? -0.14 : -0.05) * loosenedRatio;
+      const targetSX = 1.0 + mashWide + holdPressure * 0.06 + pinchSquish * 0.10;
+      const targetSY = 1.0 + mashFlat - holdPressure * 0.05 - pinchSquish * 0.08;
+
+      const springK = 175 - loosenedRatio * 68;
       coreSVX += (targetSX - coreSX) * springK * dt;
       coreSVY += (targetSY - coreSY) * springK * dt;
-      coreSVX *= 0.84; coreSVY *= 0.84;
-      coreSX = Math.max(0.76, Math.min(1.28, coreSX + coreSVX * dt));
-      coreSY = Math.max(0.76, Math.min(1.28, coreSY + coreSVY * dt));
+      const dampS = Math.pow(0.84, dt60);
+      coreSVX *= dampS; coreSVY *= dampS;
+      coreSX = Math.max(0.76, Math.min(1.42, coreSX + coreSVX * dt));
+      coreSY = Math.max(0.74, Math.min(1.26, coreSY + coreSVY * dt));
 
       coreVOX += -coreOffX * 110 * dt;
       coreVOY += -coreOffY * 110 * dt;
-      coreVOX *= 0.82; coreVOY *= 0.82;
+      const dampO = Math.pow(0.82, dt60);
+      coreVOX *= dampO; coreVOY *= dampO;
       coreOffX += coreVOX * dt * 10;
       coreOffY += coreVOY * dt * 10;
 
-      // Update flowing liquid/custard runners — physically crawl outward & leave wet puddles!
-      const dt60 = Math.min(2.0, dt * 60);
-      const fluidDamp = Math.pow(0.935, dt60);
-      const maxFlowBound = bagEnabled ? 0.54 : 0.70;
-      for (let i = fluidRunners.length - 1; i >= 0; i--) {
-        const fl = fluidRunners[i];
-        fl.nx += fl.vx * dt60;
-        fl.ny += fl.vy * dt60;
-        fl.vx *= fluidDamp;
-        fl.vy *= fluidDamp;
-        // Confine fluid inside the clear packaging bag when bag mode is ON!
-        const dist = Math.hypot(fl.nx, fl.ny);
-        if (dist > maxFlowBound) {
-          fl.nx = (fl.nx / dist) * maxFlowBound;
-          fl.ny = (fl.ny / dist) * maxFlowBound;
-          fl.vx *= -0.15; fl.vy *= -0.15;
-        }
-        fl.life -= dt;
-        fl.stampAccum = (fl.stampAccum || 0) + dt;
-        if (fl.stampAccum >= 0.032 || fl.life <= 0) {
-          fl.stampAccum = 0;
-          const tFrac = Math.max(0.25, fl.life / fl.maxLife);
-          const curR = fl.r * (0.55 + 0.55 * tFrac);
-          // Paint glossy wet trail permanently onto spillCanvas (and topOozeCanvas for thick fillings)
-          stampSpillBlob(fl.nx, fl.ny, curR, false);
-          if (fl.onTop && dist < 0.46) {
-            stampTopOoze(fl.nx, fl.ny, curR * 0.76);
-          }
-        }
-        if (fl.life <= 0) fluidRunners.splice(i, 1);
-      }
+      // Update continuous fluid heightmap
+      stepFluid(dt);
 
-      // Persistent loosened shards on top of soft core
+      // Update loose outer shell plates riding on the soft mashed core
       const nShards = shards.length;
+      const shardDamp = Math.pow(0.84, dt60);
       for (let i = 0; i < nShards; i++) {
         const s = shards[i];
         if (!s.loose) continue;
 
-        const homeScale = 1.09 + loosenedRatio * 0.13 + holdPressure * 0.06;
-        s.vx += (s.rnx * homeScale - s.nx) * 0.042 * dt * 60;
-        s.vy += (s.rny * homeScale - s.ny) * 0.042 * dt * 60;
+        // Cracked shell plates part outward from the squished center (like photo-1), exposing inner flesh & molten liquid!
+        const origR = Math.hypot(s.rnx, s.rny);
+        const dirX = origR > 0.01 ? s.rnx / origR : Math.cos(i * 2.399);
+        const dirY = origR > 0.01 ? s.rny / origR : Math.sin(i * 2.399);
+        const partedR = Math.min(0.42, Math.max(origR * (1.16 + loosenedRatio * 0.16), 0.26 * loosenedRatio + origR * 0.85));
+        const txHome = dirX * partedR;
+        const tyHome = dirY * partedR;
+        // Soft clay adhesion: gently guides outward without snapping shards back over the open yolk/juice!
+        s.vx += (txHome - s.nx) * 0.011 * dt60;
+        s.vy += (tyHome - s.ny) * 0.011 * dt60;
 
-        // While holding finger down, shards continuously part away from finger to expose bulging ooze!
+        // Part away from actively held finger so inner flesh & molten liquid shine through!
         if (isHolding) {
           for (const f of activeFingers.values()) {
             const fn = screenToNorm(f.x, f.y);
             const dx = s.nx - fn.nx, dy = s.ny - fn.ny;
             const d = Math.hypot(dx, dy) + 1e-4;
-            if (d < 0.24) {
-              const push = (0.24 - d) * 0.038;
+            if (d < 0.25) {
+              const push = (0.25 - d) * 0.045 * dt60;
               s.vx += (dx / d) * push;
               s.vy += (dy / d) * push;
             }
@@ -1664,158 +1804,152 @@
           if (!o.loose) continue;
           const dx = s.nx - o.nx, dy = s.ny - o.ny;
           const d = Math.hypot(dx, dy) + 1e-4;
-          const minDist = (s.radius + o.radius) * 0.98;
+          const minDist = (s.radius + o.radius) * 0.96;
           if (d < minDist) {
-            const push = (minDist - d) * 0.055;
+            const push = (minDist - d) * 0.052 * dt60;
             const ux = dx / d, uy = dy / d;
             s.vx += ux * push; s.vy += uy * push;
             o.vx -= ux * push; o.vy -= uy * push;
           }
         }
 
-        s.vx *= 0.84; s.vy *= 0.84;
-        s.nx += s.vx; s.ny += s.vy;
+        s.vx *= shardDamp; s.vy *= shardDamp;
+        s.nx += s.vx * dt60; s.ny += s.vy * dt60;
 
-        const distFromCenter = Math.hypot(s.nx, s.ny);
-        const maxR = bagEnabled ? 0.48 : 0.51;
-        if (distFromCenter > maxR) {
-          s.nx = (s.nx / distFromCenter) * maxR;
-          s.ny = (s.ny / distFromCenter) * maxR;
-          s.vx *= -0.3; s.vy *= -0.3;
+        const distC = Math.hypot(s.nx, s.ny);
+        const maxR = bagEnabled ? 0.45 : 0.50;
+        if (distC > maxR) {
+          s.nx = (s.nx / distC) * maxR;
+          s.ny = (s.ny / distC) * maxR;
+          s.vx *= -0.25; s.vy *= -0.25;
         }
-        s.vrot *= 0.86;
-        s.rot = Math.max(-0.88, Math.min(0.88, s.rot + s.vrot));
+        s.vrot *= Math.pow(0.86, dt60);
+        s.rot = Math.max(-0.92, Math.min(0.92, s.rot + s.vrot * dt60));
         s.tilt += (1 - s.tilt) * Math.min(1, dt * 8);
       }
 
+      // Dimples, micro crumbs & bottom bag beads
       for (let i = dimples.length - 1; i >= 0; i--) {
-        dimples[i].depth *= Math.pow(0.22, dt);
+        dimples[i].depth *= Math.pow(0.20, dt);
         if (dimples[i].depth < 0.02) dimples.splice(i, 1);
       }
       for (let i = microFX.length - 1; i >= 0; i--) {
         const m = microFX[i];
-        m.x += m.vx; m.y += m.vy; m.vy += m.isFlake ? 0.16 : 0.12; m.vx *= 0.96;
-        if (m.isFlake) m.rot += m.vr;
-        m.life -= dt * 1.3;
+        m.x += m.vx * dt60; m.y += m.vy * dt60;
+        m.vy += 0.14 * dt60; m.vx *= Math.pow(0.95, dt60);
+        m.rot += m.vr * dt60;
+        m.life -= dt * 1.4;
         if (m.life <= 0) microFX.splice(i, 1);
       }
-      for (let i = floatWords.length - 1; i >= 0; i--) {
-        const fw = floatWords[i];
-        fw.y += fw.vy; fw.vy *= 0.93; fw.life -= dt * 1.6;
-        if (fw.life <= 0) floatWords.splice(i, 1);
-      }
       if (bagEnabled) {
+        const bd = Math.pow(0.90, dt60);
         for (const b of bagBeads) {
-          b.lx += b.vx; b.ly += b.vy; b.vy += 0.0022; b.vx *= 0.92; b.vy *= 0.92;
-          if (b.ly > 0.52) { b.ly = 0.52; b.vy *= -0.35; }
-          if (b.lx < -0.46) { b.lx = -0.46; b.vx *= -0.4; }
-          if (b.lx > 0.46) { b.lx = 0.46; b.vx *= -0.4; }
+          b.lx += b.vx * dt60; b.ly += b.vy * dt60;
+          b.vy += 0.0022 * dt60;
+          b.vx *= bd; b.vy *= bd;
+          const floorY = 0.37 - Math.abs(b.lx) * 0.06;
+          if (b.ly > floorY) { b.ly = floorY; b.vy *= -0.28; }
+          if (b.lx < -0.37) { b.lx = -0.37; b.vx *= -0.4; }
+          if (b.lx > 0.37) { b.lx = 0.37; b.vx *= -0.4; }
         }
       }
       if (shakeMag > 0.08) {
         shakeX = (Math.random() - 0.5) * shakeMag * 2;
         shakeY = (Math.random() - 0.5) * shakeMag * 2;
-        shakeMag *= 0.78;
+        shakeMag *= Math.pow(0.78, dt60);
       } else { shakeMag = 0; shakeX = 0; shakeY = 0; }
     }
 
-    // ================= Canvas Renderer =================
-    function drawWoodenTable() {
-      const g = ctx.createRadialGradient(W * 0.32, H * 0.22, 30, W * 0.5, H * 0.5, Math.max(W, H) * 0.85);
-      g.addColorStop(0, '#f4e3cc'); g.addColorStop(0.55, '#e6cba8'); g.addColorStop(1, '#d3b289');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, W, H);
-      ctx.save();
-      ctx.strokeStyle = 'rgba(138, 92, 48, 0.055)'; ctx.lineWidth = 1.4;
-      for (let y = 18; y < H; y += 26) {
-        ctx.beginPath(); ctx.moveTo(0, y);
-        ctx.bezierCurveTo(W * 0.33, y + Math.sin(y * 0.05) * 6, W * 0.66, y - Math.cos(y * 0.04) * 6, W, y + 2);
-        ctx.stroke();
+    // ================= Photorealistic Renderer =================
+    function drawWoodBackground() {
+      const wood = loadedAssets.wood;
+      if (wood) {
+        const iw = wood.naturalWidth, ih = wood.naturalHeight;
+        const scale = Math.max(W / iw, H / ih);
+        const dw = iw * scale, dh = ih * scale;
+        ctx.drawImage(wood, (W - dw) * 0.5, (H - dh) * 0.5, dw, dh);
+      } else {
+        ctx.fillStyle = '#e7cfa9';
+        ctx.fillRect(0, 0, W, H);
       }
+    }
+
+    function drawBagLabel(bx, by, bw, bh) {
+      const t = TOYS[currentToy];
+      ctx.save();
+      ctx.translate(cx + coreOffX * 0.5, cy + coreOffY * 0.5 + bh * 0.06);
+      ctx.globalAlpha = 0.78;
+      // Crisp dark Chinese calligraphy brand print directly on the clear OPP plastic film (just like photo-1!)
+      ctx.font = `900 ${Math.round(bw * 0.078)}px "Songti SC", "STSong", "Noto Serif SC", serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#1f160f';
+      const titleW = ctx.measureText(t.bagTitle).width;
+      ctx.fillText(t.bagTitle, -bw * 0.025, 0);
+
+      // Tiny vertical red chop stamp next to the title (like 流心 in photo-1!)
+      const sx = titleW * 0.5 + bw * 0.004;
+      const boxW = bw * 0.048, boxH = bw * 0.068;
+      ctx.strokeStyle = '#9e2a1b';
+      ctx.lineWidth = 1.4;
+      ctx.strokeRect(sx, -boxH * 0.52, boxW, boxH);
+      ctx.font = `800 ${Math.round(bw * 0.026)}px "Songti SC", serif`;
+      ctx.fillStyle = '#9e2a1b';
+      ctx.fillText(t.bagSeal[0], sx + boxW * 0.5, -boxH * 0.18);
+      if (t.bagSeal[1]) ctx.fillText(t.bagSeal[1], sx + boxW * 0.5, boxH * 0.22);
+
+      // Thin decorative rule + English subtitle underneath
+      const subY = bw * 0.056;
+      ctx.font = `700 ${Math.round(bw * 0.023)}px -apple-system, sans-serif`;
+      ctx.fillStyle = 'rgba(34, 24, 16, 0.72)';
+      const subText = t.bagSub;
+      const subW = ctx.measureText(subText).width;
+      ctx.fillText(subText, 0, subY);
+      ctx.strokeStyle = 'rgba(34, 24, 16, 0.42)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(-subW * 0.5 - 16, subY); ctx.lineTo(-subW * 0.5 - 5, subY);
+      ctx.moveTo(subW * 0.5 + 5, subY); ctx.lineTo(subW * 0.5 + 16, subY);
+      ctx.stroke();
       ctx.restore();
     }
 
-    function drawClearBag(backPass) {
-      if (!bagEnabled) return;
-      const bw = toyDrawSize * 1.22 * (0.97 + (coreSX * coreSpread - 1) * 0.30);
-      const bh = toyDrawSize * 1.24 * (0.97 + (coreSY * coreSpread - 1) * 0.30);
-      const bx = cx + coreOffX * 0.45 - bw * 0.5;
-      const by = cy + coreOffY * 0.45 - bh * 0.5;
-
-      if (backPass) {
-        ctx.save();
-        ctx.fillStyle = 'rgba(112, 74, 40, 0.14)';
-        ctx.beginPath(); ctx.roundRect(bx + 6, by + 12, bw, bh, 22); ctx.fill();
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.54)'; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 20); ctx.fill(); ctx.stroke();
-        if (TOYS[currentToy].bagBeads) {
-          for (const b of bagBeads) {
-            const px = cx + coreOffX * 0.45 + b.lx * bw, py = cy + coreOffY * 0.45 + b.ly * bh;
-            ctx.fillStyle = 'rgba(255, 253, 248, 0.92)';
-            ctx.beginPath(); ctx.arc(px, py, b.r, 0, Math.PI * 2); ctx.fill();
-          }
-        }
-        ctx.restore();
-      } else {
-        ctx.save();
-        ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 20); ctx.clip();
-        const sh = ctx.createLinearGradient(bx, by, bx + bw, by + bh);
-        sh.addColorStop(0.0, 'rgba(255,255,255,0.26)'); sh.addColorStop(0.18, 'rgba(255,255,255,0.03)');
-        sh.addColorStop(0.42, 'rgba(255,255,255,0.15)'); sh.addColorStop(0.54, 'rgba(255,255,255,0.0)');
-        sh.addColorStop(0.82, 'rgba(255,255,255,0.16)'); sh.addColorStop(1.0, 'rgba(255,255,255,0.04)');
-        ctx.fillStyle = sh; ctx.fillRect(bx, by, bw, bh);
-
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.62)'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(bx + 16, by + 34); ctx.quadraticCurveTo(bx + 36, by + 22, bx + 62, by + 18);
-        ctx.moveTo(bx + bw - 20, by + 28); ctx.quadraticCurveTo(bx + bw - 34, by + 56, bx + bw - 16, by + 84);
-        ctx.moveTo(bx + 18, by + bh - 44); ctx.quadraticCurveTo(bx + 44, by + bh - 24, bx + 78, by + bh - 18);
-        ctx.stroke();
-
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.24)';
-        ctx.fillRect(bx, by, bw, 11); ctx.fillRect(bx, by + bh - 11, bw, 11);
-        ctx.restore();
-
-        ctx.save();
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.68)'; ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 20); ctx.stroke();
-        ctx.restore();
-      }
-    }
-
     function render() {
+      // Update fluid normal-mapped pixels only when fluid changed
+      renderFluidTexture();
+
       ctx.save();
       ctx.scale(dpr, dpr);
-      drawWoodenTable();
+      drawWoodBackground();
 
       ctx.save();
       ctx.translate(shakeX, shakeY);
-      drawClearBag(true);
 
-      if (spriteReady) {
+      // Compute crinkled pouch dimensions (flexes organically with squishy deformation!)
+      const bagBase = toyDrawSize * 1.62;
+      const bagW = bagBase * (1 + (coreSX * coreSpread - 1) * 0.14);
+      const bagH = bagBase * (1 + (coreSY * coreSpread - 1) * 0.14);
+      const bagX = cx + coreOffX * 0.42 - bagW * 0.5;
+      const bagY = cy + coreOffY * 0.42 - bagH * 0.5;
+
+      // 1. Crinkled Clear OPP Pouch Back + Soft Tabletop Shadow
+      if (bagEnabled && loadedAssets.bag_back) {
+        ctx.drawImage(loadedAssets.bag_back, bagX, bagY, bagW, bagH);
+      }
+
+      if (assetsReady) {
         const tx = cx + coreOffX, ty = cy + coreOffY;
         const effSize = toyDrawSize * coreSpread;
         const pxPerTex = effSize / SPRITE_SIZE;
 
-        // 1. PERSISTENT JUICE PUDDLES / EGG OIL / SPILLED CUSTARD / FALLEN CRUMBS AROUND THE TOY!
-        if (oozeAmount > 0 || loosenedRatio > 0) {
-          const spillDrawSize = effSize * 1.55;
-          ctx.save();
-          ctx.translate(tx, ty);
-          ctx.scale(coreSX * 0.98 + 0.02, coreSY * 0.98 + 0.02);
-          ctx.drawImage(spillCanvas, -spillDrawSize * 0.5, -spillDrawSize * 0.5, spillDrawSize, spillDrawSize);
-          ctx.restore();
-        }
-
-        // 2. Soft studio drop shadow (zero-overhead radial gradient for smooth 120Hz iOS Safari)
+        // 2. Soft studio contact shadow underneath the food
         ctx.save();
-        ctx.translate(tx + 5, ty + 16);
+        ctx.translate(tx + 4, ty + 14);
         ctx.scale(coreSX, coreSY * 0.92);
         const sg = ctx.createRadialGradient(0, 0, effSize * 0.14, 0, 0, effSize * 0.46);
-        sg.addColorStop(0, 'rgba(92, 58, 28, 0.24)');
-        sg.addColorStop(0.65, 'rgba(92, 58, 28, 0.11)');
-        sg.addColorStop(1, 'rgba(92, 58, 28, 0)');
+        sg.addColorStop(0, 'rgba(72, 42, 16, 0.25)');
+        sg.addColorStop(0.66, 'rgba(72, 42, 16, 0.10)');
+        sg.addColorStop(1, 'rgba(72, 42, 16, 0)');
         ctx.fillStyle = sg;
         ctx.beginPath();
         ctx.arc(0, 0, effSize * 0.46, 0, Math.PI * 2);
@@ -1835,10 +1969,10 @@
           ctx.translate(tx, ty);
           ctx.scale(coreSX, coreSY);
 
-          // 3. Soft Gooey Filling Core underneath
+          // 3. REAL PHOTOREALISTIC INNER FLESH / EGG-WHITE CLAY CORE
           ctx.drawImage(coreCanvas, -effSize * 0.5, -effSize * 0.5, effSize, effSize);
 
-          // 4. Intact locked shards
+          // 4. Intact uncracked shell plates
           for (const s of shards) {
             if (s.loose) continue;
             ctx.drawImage(
@@ -1849,8 +1983,10 @@
             );
           }
 
-          // 5. Loosened & sub-crushed shards sitting on top of the filling
-          for (const s of shards) {
+          // 5. Half of loose broken shell plates tucked into the mashed core (underneath glossy fluid)
+          const half = (shards.length * 0.45) | 0;
+          for (let i = 0; i < half; i++) {
+            const s = shards[i];
             if (!s.loose) continue;
             ctx.save();
             ctx.translate(s.nx * effSize, s.ny * effSize);
@@ -1866,68 +2002,91 @@
             ctx.restore();
           }
 
-          // 6. THICK OOZING CUSTARD / YOLK / JAM / CREAM / JUICE BULGING UP OVER THE CRACKS & SMEARED!
-          ctx.drawImage(topOozeCanvas, -effSize * 0.5, -effSize * 0.5, effSize, effSize);
+          // 6. TRUE NORMAL-MAPPED GLOSSY LIQUID LAYER (Molten Yolk / Peach Juice / Custard / Jam / Cream!)
+          if (fluidHasContent) {
+            const fDraw = effSize * FLUID_SPAN;
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(fluidCanvas, -fDraw * 0.5, -fDraw * 0.5, fDraw, fDraw);
+          }
 
-          // 7. Live tactile thumb depression shadow right under active finger!
+          // 7. Remaining loose crisp shell plates sitting cleanly on top of the mashed core & fluid rim!
+          for (let i = half; i < shards.length; i++) {
+            const s = shards[i];
+            if (!s.loose) continue;
+            ctx.save();
+            ctx.translate(s.nx * effSize, s.ny * effSize);
+            ctx.rotate(s.rot);
+            ctx.scale(s.tilt, s.tilt);
+            ctx.drawImage(
+              s.imgBroken,
+              -(s.anchorX + s.pad) * pxPerTex,
+              -(s.anchorY + s.pad) * pxPerTex,
+              (s.bw + s.pad * 2) * pxPerTex,
+              (s.bh + s.pad * 2) * pxPerTex
+            );
+            ctx.restore();
+          }
+
+          // 8. Soft tactile thumb depression shadow
           for (const d of dimples) {
             const px = d.nx * effSize, py = d.ny * effSize;
-            const dg = ctx.createRadialGradient(px + 3, py + 4, 2, px, py, d.r);
-            dg.addColorStop(0, `rgba(52, 26, 12, ${(0.24 * d.depth).toFixed(3)})`);
-            dg.addColorStop(0.68, `rgba(255, 255, 255, ${(0.10 * d.depth).toFixed(3)})`);
+            const dg = ctx.createRadialGradient(px + 2, py + 3, 2, px, py, d.r);
+            dg.addColorStop(0, `rgba(42, 24, 10, ${(0.20 * d.depth).toFixed(3)})`);
+            dg.addColorStop(0.7, `rgba(255, 255, 255, ${(0.08 * d.depth).toFixed(3)})`);
             dg.addColorStop(1, 'rgba(255,255,255,0)');
             ctx.fillStyle = dg;
             ctx.beginPath(); ctx.arc(px, py, d.r, 0, Math.PI * 2); ctx.fill();
           }
           ctx.restore();
         }
+      }
 
-        // Subtle live fingertip press ring when actively holding down on iPhone
-        if (activeFingers.size > 0) {
-          for (const f of activeFingers.values()) {
-            ctx.save();
-            const fg = ctx.createRadialGradient(f.x, f.y, 4, f.x, f.y, 34);
-            fg.addColorStop(0, `rgba(74, 42, 20, ${(0.16 * holdPressure).toFixed(3)})`);
-            fg.addColorStop(0.75, `rgba(255, 252, 244, ${(0.18 * holdPressure).toFixed(3)})`);
-            fg.addColorStop(1, 'rgba(255,255,255,0)');
-            ctx.fillStyle = fg;
-            ctx.beginPath(); ctx.arc(f.x, f.y, 34, 0, Math.PI * 2); ctx.fill();
-            ctx.restore();
-          }
+      // 9. Realistic 3D foam micro-beads / salt granules / pastry crumbs settled in bottom of pouch!
+      if (bagEnabled) {
+        const bxCenter = cx + coreOffX * 0.42;
+        const byCenter = cy + coreOffY * 0.42;
+        for (const b of bagBeads) {
+          const px = bxCenter + b.lx * bagW;
+          const py = byCenter + b.ly * bagH;
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.rotate(b.rot);
+          ctx.fillStyle = 'rgba(54, 34, 16, 0.22)';
+          ctx.beginPath();
+          ctx.ellipse(0.8, 1.4, b.r, b.r * b.aspect, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = b.color;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, b.r, b.r * b.aspect, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+          ctx.beginPath();
+          ctx.arc(-b.r * 0.28, -b.r * 0.22, b.r * 0.28, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
         }
       }
 
-      drawClearBag(false);
+      // 10. Crinkled Clear OPP Plastic Front Reflection & Printed Pouch Label OVER everything!
+      if (bagEnabled) {
+        drawBagLabel(bagX, bagY, bagW, bagH);
+        if (loadedAssets.bag_front) {
+          ctx.drawImage(loadedAssets.bag_front, bagX, bagY, bagW, bagH);
+        }
+      }
 
-      // Flying micro-splashes & pastry flakes
+      // Subtle micro-crumbs flying on crack
       for (const m of microFX) {
         ctx.save();
         ctx.globalAlpha = Math.max(0, m.life);
+        ctx.translate(m.x, m.y);
+        ctx.rotate(m.rot);
         ctx.fillStyle = m.color;
-        if (m.isFlake) {
-          ctx.translate(m.x, m.y); ctx.rotate(m.rot);
-          const s = m.r;
-          ctx.beginPath();
-          ctx.moveTo(-s * 0.8, -s * 0.4); ctx.lineTo(s * 0.8, -s * 0.2);
-          ctx.lineTo(s * 0.3, s * 0.7); ctx.lineTo(-s * 0.6, s * 0.4);
-          ctx.closePath(); ctx.fill();
-        } else {
-          ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = 'rgba(255,255,255,0.72)';
-          ctx.beginPath(); ctx.arc(m.x - m.r * 0.3, m.y - m.r * 0.3, m.r * 0.3, 0, Math.PI * 2); ctx.fill();
-        }
-        ctx.restore();
-      }
-
-      for (const fw of floatWords) {
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, Math.min(1, fw.life * 1.4));
-        ctx.translate(fw.x, fw.y);
-        ctx.font = '900 17px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255, 252, 245, 0.94)';
-        ctx.strokeText(fw.text, 0, 0);
-        ctx.fillStyle = fw.color; ctx.fillText(fw.text, 0, 0);
+        ctx.beginPath();
+        ctx.moveTo(-m.r, -m.r * 0.4); ctx.lineTo(m.r * 0.85, -m.r * 0.2);
+        ctx.lineTo(m.r * 0.3, m.r * 0.8); ctx.lineTo(-m.r * 0.7, m.r * 0.5);
+        ctx.closePath(); ctx.fill();
         ctx.restore();
       }
 
@@ -1936,25 +2095,28 @@
     }
 
     function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2.5);
       W = window.innerWidth; H = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-      cx = W * 0.5; cy = H * 0.48;
-      toyDrawSize = Math.min(W * 0.74, H * 0.43, 326);
+      canvas.width = Math.floor(W * dpr);
+      canvas.height = Math.floor(H * dpr);
+      cx = W * 0.5;
+      cy = H * 0.50;
+      toyDrawSize = Math.min(W * 0.64, H * 0.38, 285);
     }
 
-    let lastT = performance.now();
+    let lastTime = performance.now();
     function loop(now) {
-      const dt = Math.min(0.035, Math.max(0.004, (now - lastT) / 1000));
-      lastT = now;
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
       step(dt);
       render();
       requestAnimationFrame(loop);
     }
 
-    loadAllSprites();
-    resize();
     window.addEventListener('resize', resize);
+    resize();
+    buildGallery();
+    preloadAll();
     requestAnimationFrame(loop);
   })();
   </script>
