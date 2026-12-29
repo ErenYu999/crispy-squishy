@@ -1,0 +1,2581 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="脆皮捏捏乐" />
+  <meta name="theme-color" content="#140f12" />
+  <title>脆皮爆裂捏捏乐 · 极致解压 ASMR</title>
+  <meta name="description" content="专为 iPhone 打造的极致解压脆皮捏捏乐：脆皮流心、焦糖布蕾、极光冰壳、冰糖葫芦、爆浆脆珠、ASMR脆石膏，真实咔嚓碎壳、流心揉捏与满血立体音效。" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%2323161c'/><text x='50' y='67' font-size='58' text-anchor='middle'>🍫</text></svg>" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' rx='40' fill='%2325171d'/><text x='90' y='118' font-size='96' text-anchor='middle'>🍫</text></svg>" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: #140f12;
+      color: #fff6f2;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "PingFang SC", "Hiragino Sans GB", sans-serif;
+    }
+
+    #app {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    #stage {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    /* Top HUD Bar */
+    .top-hud {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: calc(env(safe-area-inset-top, 12px) + 10px) 14px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .hud-left, .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      pointer-events: auto;
+    }
+
+    .glass-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: rgba(24, 18, 22, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: #fff7f4;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+      transition: transform 110ms ease, background-color 150ms ease, border-color 150ms ease;
+    }
+
+    button.glass-pill {
+      cursor: pointer;
+      outline: none;
+    }
+    button.glass-pill:active {
+      transform: scale(0.92);
+    }
+
+    .stat-num {
+      font-variant-numeric: tabular-nums;
+      font-weight: 800;
+    }
+    .stat-dim {
+      color: rgba(255, 240, 236, 0.65);
+      font-weight: 500;
+    }
+
+    /* Fever Gauge */
+    .fever-wrap {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 12px) + 52px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(230px, 60vw);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      pointer-events: none;
+      z-index: 18;
+    }
+
+    .fever-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      padding: 1px;
+    }
+
+    .fever-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ff7ab6, #ffb347, #ffe866);
+      transition: width 90ms linear;
+      box-shadow: 0 0 12px rgba(255, 168, 76, 0.65);
+    }
+
+    .fever-label {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #ffd86b;
+      text-shadow: 0 1px 8px rgba(255, 140, 0, 0.7);
+      opacity: 0;
+      transform: translateY(-3px) scale(0.95);
+      transition: opacity 200ms ease, transform 200ms ease;
+    }
+
+    .fever-active .fever-label {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Combo Floating Pill */
+    #comboPill {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 12px) + 74px);
+      left: 50%;
+      transform: translateX(-50%) scale(0.8);
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff5e9c, #ff9933);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      box-shadow: 0 6px 20px rgba(255, 94, 156, 0.48);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 160ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 19;
+    }
+    #comboPill.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+
+    /* Bottom Floating Dock (Thumb-Reachable on iPhone) */
+    .bottom-dock {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 8px 12px calc(env(safe-area-inset-bottom, 12px) + 12px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+      z-index: 20;
+      background: linear-gradient(to top, rgba(12, 9, 11, 0.78) 0%, rgba(12, 9, 11, 0.25) 68%, rgba(12, 9, 11, 0) 100%);
+    }
+
+    .hint-line {
+      font-size: 12px;
+      font-weight: 500;
+      color: rgba(255, 245, 240, 0.72);
+      background: rgba(20, 15, 18, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 4px 12px;
+      border-radius: 999px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: opacity 450ms ease, transform 450ms ease;
+    }
+    .hint-line.fade {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+
+    .action-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      max-width: 420px;
+      pointer-events: auto;
+    }
+
+    .big-btn {
+      flex: 1;
+      height: 44px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(34, 26, 30, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+      transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1), background 160ms ease, box-shadow 160ms ease;
+    }
+    .big-btn:active {
+      transform: scale(0.93);
+    }
+    .big-btn.primary {
+      background: linear-gradient(135deg, #ff5e96, #ff8f45);
+      border-color: rgba(255, 255, 255, 0.28);
+      box-shadow: 0 6px 22px rgba(255, 98, 138, 0.42);
+    }
+
+    @keyframes pulseReady {
+      0%, 100% { transform: scale(1); box-shadow: 0 6px 22px rgba(255, 198, 70, 0.45); }
+      50% { transform: scale(1.04); box-shadow: 0 8px 28px rgba(255, 198, 70, 0.75); }
+    }
+    .big-btn.recoat-glow {
+      background: linear-gradient(135deg, #ffb830, #ff6b6b);
+      border-color: rgba(255, 255, 255, 0.38);
+      animation: pulseReady 1.1s ease-in-out infinite;
+    }
+
+    .mode-strip {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      width: 100%;
+      max-width: 540px;
+      overflow-x: auto;
+      padding: 2px 4px;
+      pointer-events: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .mode-strip::-webkit-scrollbar { display: none; }
+
+    .mode-chip {
+      flex-shrink: 0;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(28, 22, 26, 0.68);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: rgba(255, 245, 240, 0.85);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 110ms ease, background 150ms ease, color 150ms ease, border-color 150ms ease;
+    }
+    .mode-chip:active {
+      transform: scale(0.92);
+    }
+    .mode-chip.active {
+      background: #fff7f4;
+      color: #1b1216;
+      border-color: #fff7f4;
+      font-weight: 800;
+      box-shadow: 0 4px 16px rgba(255, 245, 240, 0.28);
+    }
+
+    /* Sound Unlock Banner on first open */
+    #soundToast {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(10, 7, 9, 0.42);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      transition: opacity 260ms ease;
+      cursor: pointer;
+    }
+    #soundToast.gone {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .start-card {
+      padding: 20px 26px;
+      border-radius: 26px;
+      background: rgba(28, 20, 24, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5);
+      text-align: center;
+      max-width: 280px;
+    }
+    .start-icon {
+      font-size: 42px;
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+    .start-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 0 0 6px;
+      color: #fff;
+    }
+    .start-sub {
+      font-size: 13px;
+      color: rgba(255, 240, 236, 0.72);
+      margin: 0 0 14px;
+      line-height: 1.45;
+    }
+    .start-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      height: 44px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #ff5e96, #ff9640);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      box-shadow: 0 8px 24px rgba(255, 98, 138, 0.48);
+    }
+  </style>
+</head>
+<body>
+  <!-- Hidden iOS 17.4+ Safari Taptic Engine Switch -->
+  <label id="hapticLabel" for="hapticSwitch" aria-hidden="true" style="position:fixed;left:-9999px;top:0;opacity:0;pointer-events:none;">
+    <input id="hapticSwitch" type="checkbox" switch tabindex="-1" />
+  </label>
+
+  <div id="app">
+    <canvas id="stage"></canvas>
+
+    <!-- Top Status Bar -->
+    <div class="top-hud">
+      <div class="hud-left">
+        <div class="glass-pill">
+          <span class="stat-dim" id="pctLabel">碎裂度</span>
+          <span class="stat-num" id="pctVal">0%</span>
+        </div>
+        <div class="glass-pill">
+          <span class="stat-dim">解压</span>
+          <span class="stat-num" id="totalCount">0</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button id="sweepBtn" type="button" class="glass-pill" title="清空掉落碎屑">🧹</button>
+        <button id="soundBtn" type="button" class="glass-pill">
+          <span id="soundIcon">🔊</span>
+          <span id="soundLabel">有声</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Fever Bar -->
+    <div id="feverWrap" class="fever-wrap">
+      <div class="fever-track"><div id="feverFill" class="fever-fill"></div></div>
+      <div id="feverLabel" class="fever-label">🔥 FEVER 暴走连爆！</div>
+    </div>
+
+    <!-- Combo Pill -->
+    <div id="comboPill">x2 连脆</div>
+
+    <!-- Bottom Thumb Dock -->
+    <div class="bottom-dock">
+      <div id="hintLine" class="hint-line">狂点/滑动碎壳 · 双指往里挤整颗爆壳 · 晃手机抖碎屑</div>
+
+      <div class="action-row">
+        <button id="smashBtn" type="button" class="big-btn primary">💥 猛捏爆壳</button>
+        <button id="recoatBtn" type="button" class="big-btn">✨ 重裹脆皮</button>
+      </div>
+
+      <div id="modeStrip" class="mode-strip" role="tablist" aria-label="切换解压材质">
+        <button type="button" class="mode-chip active" data-mode="wax">🍫 脆皮流心</button>
+        <button type="button" class="mode-chip" data-mode="brulee">🔥 焦糖布蕾</button>
+        <button type="button" class="mode-chip" data-mode="ice">🧊 极光冰壳</button>
+        <button type="button" class="mode-chip" data-mode="tanghulu">🍓 冰糖葫芦</button>
+        <button type="button" class="mode-chip" data-mode="bubbles">🫧 爆浆脆珠</button>
+        <button type="button" class="mode-chip" data-mode="chalk">🧱 脆石膏粉</button>
+      </div>
+    </div>
+
+    <!-- Instant 1-Tap iOS Audio Unlock Welcome Overlay -->
+    <div id="soundToast">
+      <div class="start-card">
+        <div class="start-icon">🍫✨</div>
+        <h1 class="start-title">脆皮爆裂捏捏乐</h1>
+        <p class="start-sub">6 种极致解压材质 · 3D 脆壳碎裂飞溅<br/>已开启 iPhone 满血 ASMR 脆响与震动</p>
+        <button type="button" class="start-cta">🔊 点一下开启爽捏</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    const canvas = document.getElementById('stage');
+    const ctx = canvas.getContext('2d', { alpha: false });
+    const pctLabel = document.getElementById('pctLabel');
+    const pctVal = document.getElementById('pctVal');
+    const totalCountEl = document.getElementById('totalCount');
+    const feverWrap = document.getElementById('feverWrap');
+    const feverFill = document.getElementById('feverFill');
+    const comboPill = document.getElementById('comboPill');
+    const hintLine = document.getElementById('hintLine');
+    const smashBtn = document.getElementById('smashBtn');
+    const recoatBtn = document.getElementById('recoatBtn');
+    const sweepBtn = document.getElementById('sweepBtn');
+    const soundBtn = document.getElementById('soundBtn');
+    const soundIcon = document.getElementById('soundIcon');
+    const soundLabel = document.getElementById('soundLabel');
+    const soundToast = document.getElementById('soundToast');
+    const hapticLabel = document.getElementById('hapticLabel');
+    const modeChips = Array.from(document.querySelectorAll('#modeStrip .mode-chip'));
+
+    // ================= iOS Native Taptic Feedback =================
+    let lastHaptic = 0;
+    function triggerHaptic(minGap = 24) {
+      const now = performance.now();
+      if (now - lastHaptic < minGap) return;
+      lastHaptic = now;
+      try {
+        if (navigator.vibrate) navigator.vibrate(14);
+        if (hapticLabel) hapticLabel.click();
+      } catch (_) {}
+    }
+
+    // ================= Studio-Grade iPhone ASMR Audio Engine =================
+    // Bypasses iPhone physical Silent Switch via looping silent <audio> playback channel +
+    // navigator.audioSession.type='playback', with peak-normalized procedural PCM buffers
+    // routed through a punchy DynamicsCompressor for loud, razor-crisp iPhone speaker playback.
+    let soundEnabled = true;
+    let audioCtx = null;
+    let masterOut = null;
+    let rubGain = null;
+    let rubFilter = null;
+    let keepAliveAudio = null;
+    let keepAliveActive = false;
+    let keepAliveIdleTimer = null;
+
+    const WAV_SR = 24000;
+
+    function normalizePCM(arr, peak = 0.98, drive = 1.45) {
+      let max = 0;
+      for (let i = 0; i < arr.length; i++) {
+        const a = Math.abs(arr[i]);
+        if (a > max) max = a;
+      }
+      if (max > 1e-5) {
+        const g = peak / max;
+        for (let i = 0; i < arr.length; i++) {
+          arr[i] = Math.tanh(arr[i] * g * drive);
+        }
+      }
+      return arr;
+    }
+
+    function encodeWav(samples, sr) {
+      const len = samples.length;
+      const buf = new ArrayBuffer(44 + len * 2);
+      const v = new DataView(buf);
+      const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+      ws(0, 'RIFF'); v.setUint32(4, 36 + len * 2, true);
+      ws(8, 'WAVE'); ws(12, 'fmt '); v.setUint32(16, 16, true);
+      v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true);
+      v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+      ws(36, 'data'); v.setUint32(40, len * 2, true);
+      let off = 44;
+      for (let i = 0; i < len; i++) {
+        const c = Math.max(-1, Math.min(1, samples[i]));
+        v.setInt16(off, c < 0 ? c * 0x8000 : c * 0x7fff, true);
+        off += 2;
+      }
+      return buf;
+    }
+
+    function createSilentKeepAlive() {
+      const buf = encodeWav(new Float32Array(4000), 8000);
+      const el = document.createElement('audio');
+      el.loop = true;
+      el.preload = 'auto';
+      el.setAttribute('playsinline', '');
+      el.setAttribute('webkit-playsinline', '');
+      el.setAttribute('x-webkit-airplay', 'deny');
+      try {
+        el.src = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+      } catch (_) {
+        const bytes = new Uint8Array(buf);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        el.src = 'data:audio/wav;base64,' + btoa(bin);
+      }
+      return el;
+    }
+    keepAliveAudio = createSilentKeepAlive();
+
+    function synthPCM(kind) {
+      if (kind === 'waxCrack' || kind === 'waxShatter') {
+        const dur = kind === 'waxShatter' ? 0.22 : 0.11;
+        const n = Math.floor(WAV_SR * dur);
+        const out = new Float32Array(n);
+        const bursts = kind === 'waxShatter'
+          ? [0, 0.013, 0.028, 0.047, 0.072, 0.105, 0.138]
+          : [0, 0.016, 0.036];
+        for (let b = 0; b < bursts.length; b++) {
+          const st = Math.floor(bursts[b] * WAV_SR);
+          const amp = Math.pow(0.84, b);
+          let prev = 0;
+          const bl = Math.floor(WAV_SR * (kind === 'waxShatter' ? 0.044 : 0.03));
+          for (let i = 0; i < bl && st + i < n; i++) {
+            const t = i / WAV_SR;
+            const env = Math.exp(-t * (kind === 'waxShatter' ? 92 : 125));
+            const raw = Math.random() * 2 - 1;
+            const hp = raw - prev * 0.62;
+            prev = raw;
+            const f = (720 - b * 45) * Math.exp(-t * 34) + 145;
+            out[st + i] += (hp * 0.92 + Math.sin(2 * Math.PI * f * t) * 0.7) * env * amp;
+          }
+        }
+        // Deep crisp sub-thump
+        for (let i = 0; i < Math.min(n, Math.floor(WAV_SR * 0.065)); i++) {
+          const t = i / WAV_SR;
+          const f = 240 * Math.exp(-t * 28) + 58;
+          out[i] += Math.sin(2 * Math.PI * f * t) * Math.exp(-t * 42) * 0.8;
+        }
+        return normalizePCM(out, 0.98, 1.55);
+      }
+
+      if (kind === 'glassCrack' || kind === 'glassShatter') {
+        const dur = kind === 'glassShatter' ? 0.24 : 0.12;
+        const n = Math.floor(WAV_SR * dur);
+        const out = new Float32Array(n);
+        const bursts = kind === 'glassShatter'
+          ? [0, 0.010, 0.022, 0.039, 0.059, 0.085, 0.115, 0.150]
+          : [0, 0.015, 0.033];
+        for (let b = 0; b < bursts.length; b++) {
+          const st = Math.floor(bursts[b] * WAV_SR);
+          const amp = Math.pow(0.85, b);
+          let prev = 0;
+          const bl = Math.floor(WAV_SR * 0.052);
+          const f1 = 2300 + (b % 3) * 650;
+          const f2 = 3900 + (b % 2) * 820;
+          const f3 = 5400 + (b % 3) * 410;
+          for (let i = 0; i < bl && st + i < n; i++) {
+            const t = i / WAV_SR;
+            const env = Math.exp(-t * 95);
+            const raw = Math.random() * 2 - 1;
+            const hp = raw - prev * 0.85;
+            prev = raw;
+            const chime = (Math.sin(2 * Math.PI * f1 * t) * 0.55 + Math.sin(2 * Math.PI * f2 * t) * 0.4 + Math.sin(2 * Math.PI * f3 * t) * 0.25) * Math.exp(-t * 36);
+            out[st + i] += (hp * 0.95 + chime) * env * amp;
+          }
+        }
+        return normalizePCM(out, 0.98, 1.5);
+      }
+
+      if (kind === 'iceCrunch') {
+        const n = Math.floor(WAV_SR * 0.21);
+        const out = new Float32Array(n);
+        const bursts = [0, 0.008, 0.018, 0.031, 0.048, 0.068, 0.095, 0.125];
+        for (let b = 0; b < bursts.length; b++) {
+          const st = Math.floor(bursts[b] * WAV_SR);
+          const amp = Math.pow(0.86, b);
+          let p1 = 0, p2 = 0;
+          const bl = Math.floor(WAV_SR * 0.045);
+          for (let i = 0; i < bl && st + i < n; i++) {
+            const t = i / WAV_SR;
+            const raw = Math.random() * 2 - 1;
+            const hp = raw - p1 * 0.9 + p2 * 0.35;
+            p2 = p1; p1 = raw;
+            const crystal = Math.sin(2 * Math.PI * (3100 + b * 290) * t) * Math.exp(-t * 65) * 0.45;
+            out[st + i] += (hp * 0.95 + crystal) * Math.exp(-t * 88) * amp;
+          }
+        }
+        return normalizePCM(out, 0.98, 1.55);
+      }
+
+      if (kind === 'chalkCrunch') {
+        // Ultra-authentic dry gritty ASMR gym chalk crumble ("沙咔! 咔吱哗啦!")
+        const n = Math.floor(WAV_SR * 0.25);
+        const out = new Float32Array(n);
+        let prev = 0, lp = 0;
+        // 1. Gritty granular sand/powder crumble bed
+        for (let i = 0; i < n; i++) {
+          const t = i / WAV_SR;
+          const grainEnv = Math.exp(-t * 14) * (0.55 + 0.45 * Math.sin(2 * Math.PI * 38 * t));
+          const raw = Math.random() * 2 - 1;
+          const hp = raw - prev * 0.55;
+          prev = raw;
+          lp = lp * 0.42 + hp * 0.58;
+          // Micro-grit pops randomly embedded in the powder stream
+          const grit = Math.random() < 0.028 ? (Math.random() * 2 - 1) * 2.2 : 0;
+          out[i] += (lp * 0.85 + grit) * grainEnv;
+        }
+        // 2. Dry chalk fracture snaps
+        for (const off of [0, 0.018, 0.045, 0.078]) {
+          const st = Math.floor(off * WAV_SR);
+          for (let i = 0; i < Math.floor(WAV_SR * 0.025) && st + i < n; i++) {
+            const t = i / WAV_SR;
+            const f = 920 * Math.exp(-t * 45) + 210;
+            out[st + i] += (Math.sin(2 * Math.PI * f * t) * 0.55 + (Math.random() * 2 - 1) * 0.9) * Math.exp(-t * 130);
+          }
+        }
+        return normalizePCM(out, 0.98, 1.6);
+      }
+
+      if (kind === 'bubblePop') {
+        const n = Math.floor(WAV_SR * 0.10);
+        const out = new Float32Array(n);
+        let phase = 0, prev = 0;
+        for (let i = 0; i < n; i++) {
+          const t = i / WAV_SR;
+          const freq = 270 + 880 * (1 - Math.exp(-t * 88));
+          phase += (2 * Math.PI * freq) / WAV_SR;
+          const env = t < 0.0025 ? t / 0.0025 : Math.exp(-(t - 0.0025) * 56);
+          const raw = Math.random() * 2 - 1;
+          const hp = raw - prev * 0.8;
+          prev = raw;
+          out[i] = Math.sin(phase) * env * 1.05 + hp * Math.exp(-t * 210) * 0.9;
+        }
+        return normalizePCM(out, 0.98, 1.5);
+      }
+
+      if (kind === 'gooSquish') {
+        const n = Math.floor(WAV_SR * 0.15);
+        const out = new Float32Array(n);
+        let phase = 0, lp = 0;
+        for (let i = 0; i < n; i++) {
+          const t = i / WAV_SR;
+          const freq = 290 * Math.exp(-t * 14) + 82;
+          phase += (2 * Math.PI * freq) / WAV_SR;
+          const env = Math.sin(Math.min(1, t / 0.012) * Math.PI * 0.5) * Math.exp(-t * 20);
+          const raw = Math.random() * 2 - 1;
+          lp = lp * 0.68 + raw * 0.32;
+          const squelch = lp * Math.sin(2 * Math.PI * (580 - t * 2300) * t) * Math.exp(-t * 24);
+          out[i] = (Math.sin(phase) * 0.85 + squelch * 0.8) * env;
+        }
+        return normalizePCM(out, 0.95, 1.4);
+      }
+
+      if (kind === 'feverBoom') {
+        const n = Math.floor(WAV_SR * 0.38);
+        const out = new Float32Array(n);
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        for (let k = 0; k < notes.length; k++) {
+          const st = Math.floor(k * 0.045 * WAV_SR);
+          for (let i = 0; i < n - st; i++) {
+            const t = i / WAV_SR;
+            out[st + i] += Math.sin(2 * Math.PI * notes[k] * t) * Math.exp(-t * 9) * 0.5;
+          }
+        }
+        return normalizePCM(out, 0.95, 1.3);
+      }
+
+      // recoat glaze pour chime
+      const n = Math.floor(WAV_SR * 0.20);
+      const out = new Float32Array(n);
+      let phase = 0;
+      for (let i = 0; i < n; i++) {
+        const t = i / WAV_SR;
+        phase += (2 * Math.PI * (340 + 560 * (t / 0.20))) / WAV_SR;
+        out[i] = (Math.sin(phase) * 0.8 + Math.sin(phase * 2) * 0.22) * Math.sin(Math.min(1, t / 0.015) * Math.PI * 0.5) * Math.exp(-t * 14);
+      }
+      return normalizePCM(out, 0.88, 1.25);
+    }
+
+    const SFX_KEYS = ['waxCrack', 'waxShatter', 'glassCrack', 'glassShatter', 'iceCrunch', 'chalkCrunch', 'bubblePop', 'gooSquish', 'feverBoom', 'recoat'];
+    const PCM_MAP = {};
+    const WA_BUFFERS = {};
+    for (const k of SFX_KEYS) PCM_MAP[k] = synthPCM(k);
+
+    function pokeKeepAlive() {
+      if (!soundEnabled) return;
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (_) {}
+      if (keepAliveIdleTimer) clearTimeout(keepAliveIdleTimer);
+      keepAliveIdleTimer = setTimeout(() => {
+        if (keepAliveAudio && !keepAliveAudio.paused) {
+          try { keepAliveAudio.pause(); } catch (_) {}
+        }
+        keepAliveActive = false;
+      }, 10000);
+      if (!keepAliveActive && keepAliveAudio) {
+        keepAliveActive = true;
+        try {
+          const p = keepAliveAudio.play();
+          if (p && p.catch) p.catch(() => { keepAliveActive = false; });
+        } catch (_) { keepAliveActive = false; }
+      }
+    }
+
+    function ensureAudio() {
+      if (!soundEnabled) return null;
+      pokeKeepAlive();
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!audioCtx) {
+        audioCtx = new AC();
+        const comp = audioCtx.createDynamicsCompressor();
+        comp.threshold.value = -14;
+        comp.knee.value = 10;
+        comp.ratio.value = 8;
+        comp.attack.value = 0.001;
+        comp.release.value = 0.065;
+
+        const gain = audioCtx.createGain();
+        gain.gain.value = 2.25;
+        gain.connect(comp);
+        comp.connect(audioCtx.destination);
+        masterOut = gain;
+
+        for (const k of SFX_KEYS) {
+          const pcm = PCM_MAP[k];
+          const ab = audioCtx.createBuffer(1, pcm.length, WAV_SR);
+          ab.getChannelData(0).set(pcm);
+          WA_BUFFERS[k] = ab;
+        }
+
+        // Continuous wet rub noise
+        const sr = audioCtx.sampleRate;
+        const pink = audioCtx.createBuffer(1, sr * 2, sr);
+        const pd = pink.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0;
+        for (let i = 0; i < pd.length; i++) {
+          const w = Math.random() * 2 - 1;
+          b0 = 0.996 * b0 + w * 0.032;
+          b1 = 0.982 * b1 + w * 0.038;
+          b2 = 0.945 * b2 + w * 0.052;
+          pd[i] = (b0 + b1 + b2 + w * 0.02) * 2.4;
+        }
+        const src = audioCtx.createBufferSource();
+        src.buffer = pink;
+        src.loop = true;
+        rubFilter = audioCtx.createBiquadFilter();
+        rubFilter.type = 'bandpass';
+        rubFilter.frequency.value = 500;
+        rubFilter.Q.value = 3.0;
+        rubGain = audioCtx.createGain();
+        rubGain.gain.value = 0.0001;
+        src.connect(rubFilter);
+        rubFilter.connect(rubGain);
+        rubGain.connect(masterOut);
+        src.start();
+      }
+      if (audioCtx.state !== 'running') {
+        try { audioCtx.resume().catch(() => {}); } catch (_) {}
+        try {
+          const b = audioCtx.createBuffer(1, 1, 22050);
+          const s = audioCtx.createBufferSource();
+          s.buffer = b; s.connect(audioCtx.destination); s.start(0);
+        } catch (_) {}
+      }
+      return audioCtx;
+    }
+
+    function playSfx(key, rate = 1.0, vol = 1.0) {
+      if (!soundEnabled) return;
+      const ac = ensureAudio();
+      const buf = WA_BUFFERS[key];
+      if (!ac || !buf || !masterOut) return;
+      try {
+        const src = ac.createBufferSource();
+        src.buffer = buf;
+        src.playbackRate.value = Math.max(0.55, Math.min(2.4, rate));
+        const g = ac.createGain();
+        g.gain.value = vol;
+        src.connect(g);
+        g.connect(masterOut);
+        src.start(0);
+      } catch (_) {}
+    }
+
+    const PENTA = [1, 1.125, 1.25, 1.5, 1.667, 2.0, 2.25, 2.5];
+    function playModeCrack(stage = 'crack', comboBoost = 0) {
+      if (!soundEnabled) return;
+      const pitch = (0.93 + Math.random() * 0.14) + Math.min(0.45, comboBoost * 0.038);
+      if (currentMode === 'chalk') {
+        playSfx('chalkCrunch', pitch * (stage === 'mega' ? 0.88 : 1.0), 1.0);
+        if (stage === 'mega') setTimeout(() => playSfx('chalkCrunch', pitch * 1.15, 0.95), 55);
+        return;
+      }
+      if (currentMode === 'ice') {
+        playSfx(stage === 'crack' ? 'glassCrack' : 'iceCrunch', pitch * 1.08, 1.0);
+        if (stage === 'mega') setTimeout(() => playSfx('iceCrunch', pitch * 1.22, 0.95), 50);
+        return;
+      }
+      if (currentMode === 'brulee' || currentMode === 'tanghulu') {
+        playSfx(stage === 'crack' ? 'glassCrack' : 'glassShatter', pitch, 1.0);
+        if (stage === 'mega') setTimeout(() => playSfx('glassShatter', pitch * 1.16, 0.95), 55);
+        return;
+      }
+      playSfx(stage === 'crack' ? 'waxCrack' : 'waxShatter', pitch, 1.0);
+      if (stage === 'mega') setTimeout(() => playSfx('waxShatter', pitch * 1.16, 0.95), 55);
+    }
+
+    function playPop(idx) {
+      playSfx('bubblePop', Math.min(2.2, 0.86 * PENTA[idx % PENTA.length]), 1.0);
+    }
+
+    function updateRub(speed, active) {
+      if (!audioCtx || !rubGain || !rubFilter || audioCtx.state !== 'running') return;
+      const t = audioCtx.currentTime;
+      if (!soundEnabled || !active) {
+        rubGain.gain.setTargetAtTime(0.0001, t, 0.04);
+        return;
+      }
+      const norm = Math.min(1, speed / 18);
+      rubGain.gain.setTargetAtTime(norm > 0.05 ? Math.min(0.32, norm * 0.28) : 0.0001, t, 0.025);
+      rubFilter.frequency.setTargetAtTime(380 + norm * 750, t, 0.03);
+    }
+
+    // ================= 6 Ultra-Satisfying Modes =================
+    const MODES = {
+      wax: {
+        name: '脆皮流心', label: '碎裂度', smash: '💥 猛捏爆壳', recoat: '✨ 重裹脆皮',
+        words: ['咔嚓!', '嘎嘣!', '爆壳!', '爽爆!'],
+        bg: ['#2b1a20', '#120b0e'],
+        core: ['#ffeaf3', '#ff9bc3', '#ff5392', '#c82464'],
+        shell: ['#7a4028', '#4c2212', '#260d05'],
+        bevel: '#1a0702',
+        crackGlow: '#fff4e6',
+        crumbs: ['#63301c', '#3d190b', '#935437', '#ff9bc3'],
+        ooze: ['#ff88b8', '#ffc2dc', '#ffe285'],
+        wordColor: '#ff7ab6',
+        shapeFn(a) { return { x: Math.cos(a) * 1.06, y: Math.sin(a) * 0.98 }; }
+      },
+      brulee: {
+        name: '焦糖布蕾', label: '碎裂度', smash: '🥄 猛敲焦糖', recoat: '🔥 重烤焦糖',
+        words: ['叮咔!', '咔啦!', '焦脆!', '太爽了!'],
+        bg: ['#2c2116', '#130e09'],
+        core: ['#fffef2', '#ffec9e', '#ffd059', '#e5a028'],
+        shell: ['#e88320', '#b54a06', '#692101'],
+        bevel: '#3e1100',
+        crackGlow: '#fff7d1',
+        crumbs: ['#e88320', '#ffbe4a', '#8c3303', '#fff4c4'],
+        ooze: ['#ffe89e', '#ffd052', '#fffbe6'],
+        wordColor: '#ffae38',
+        shapeFn(a) {
+          const c = Math.cos(a), s = Math.sin(a), n = 3.0;
+          const d = Math.pow(Math.pow(Math.abs(c), n) + Math.pow(Math.abs(s), n), 1 / n);
+          return { x: (c / d) * 1.08, y: (s / d) * 0.94 };
+        }
+      },
+      ice: {
+        name: '极光冰壳', label: '碎裂度', smash: '🧊 捏碎冰壳', recoat: '❄️ 重冻冰壳',
+        words: ['咔吱!', '咯吱!', '碎冰!', '透心爽!'],
+        bg: ['#152536', '#0a121b'],
+        core: ['#f0e6ff', '#a78bfa', '#60a5fa', '#2563eb'],
+        shell: ['rgba(242,253,255,0.92)', 'rgba(186,238,255,0.78)', 'rgba(122,208,248,0.72)'],
+        bevel: 'rgba(56,146,196,0.9)',
+        crackGlow: '#ffffff',
+        crumbs: ['#ffffff', '#d8f6ff', '#93e2ff', '#a78bfa'],
+        ooze: ['#93c5fd', '#c4b5fd', '#ffffff'],
+        wordColor: '#56d1ff',
+        shapeFn(a) {
+          const f = 1 + 0.035 * Math.cos(6 * a);
+          return { x: Math.cos(a) * 1.04 * f, y: Math.sin(a) * 0.98 * f };
+        }
+      },
+      tanghulu: {
+        name: '冰糖葫芦', label: '碎糖度', smash: '🍓 一口咬碎', recoat: '🍬 重裹糖衣',
+        words: ['咔嚓!', '脆甜!', '嘎嘣脆!', '爽!'],
+        bg: ['#2c161b', '#13090c'],
+        core: ['#ff9aa8', '#ff475e', '#d61c38', '#8f0a1e'],
+        shell: ['rgba(255,252,245,0.76)', 'rgba(255,232,215,0.52)', 'rgba(255,205,190,0.45)'],
+        bevel: 'rgba(255,255,255,0.65)',
+        crackGlow: '#ffffff',
+        crumbs: ['#ffffff', '#fff2d6', '#ffd6e0', '#ff5972'],
+        ooze: ['#ff5972', '#ff99a8', '#ffffff'],
+        wordColor: '#ff6b81',
+        shapeFn(a) { return { x: Math.cos(a), y: Math.sin(a) }; }
+      },
+      bubbles: {
+        name: '爆浆脆珠', label: '已爆破', smash: '💥 全屏连爆', recoat: '🫧 补满脆珠',
+        words: ['啵!', '咔啵!', '连爆!', '爽翻!'],
+        bg: ['#281829', '#120a14'],
+        core: ['#fff0f8', '#ffbadc', '#f472b6', '#be185d'],
+        shell: ['#ff7ac3', '#ec4899', '#9d174d'],
+        bevel: '#831843',
+        crackGlow: '#ffffff',
+        crumbs: ['#ffb8dc', '#ffffff', '#fde047', '#38bdf8'],
+        ooze: ['#f472b6', '#fde047', '#ffffff'],
+        wordColor: '#ff79c6',
+        shapeFn(a) {
+          const c = Math.cos(a), s = Math.sin(a), n = 3.8;
+          const d = Math.pow(Math.pow(Math.abs(c), n) + Math.pow(Math.abs(s), n), 1 / n);
+          return { x: (c / d) * 1.12, y: (s / d) * 1.02 };
+        }
+      },
+      chalk: {
+        name: '脆石膏粉', label: '粉碎度', smash: '💥 猛捏粉碎', recoat: '🧱 重塑粉块',
+        words: ['沙咔!', '咔嚓!', '哗啦!', '超干爽!'],
+        bg: ['#192524', '#0c1312'],
+        core: ['#ecfdf5', '#a7f3d0', '#6ee7b7', '#34d399'],
+        shell: ['#f0fdf9', '#c7f7e6', '#8de8cb'],
+        bevel: '#4cb595',
+        crackGlow: '#ffffff',
+        crumbs: ['#ffffff', '#d8faee', '#9eead0', '#6ee7b7'],
+        ooze: ['#ffffff', '#d1fae5', '#a7f3d0'],
+        wordColor: '#6ee7b7',
+        shapeFn(a) { return { x: Math.cos(a), y: Math.sin(a) }; }
+      }
+    };
+
+    // ================= Global State =================
+    const NODE_COUNT = 44;
+    let W = window.innerWidth;
+    let H = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let cx = W * 0.5;
+    let cy = H * 0.45;
+    let baseR = Math.min(W * 0.38, H * 0.24, 152);
+    let floorY = H - 155;
+
+    let currentMode = 'wax';
+    let totalScore = 0;
+    let hasInteracted = false;
+
+    // Juice timers
+    let hitStopTimer = 0;
+    let shakeMag = 0, shakeX = 0, shakeY = 0;
+    let recoatAnim = 1;
+    let combo = 0, comboTimer = 0;
+    let fever = 0; // 0..100
+    let feverTime = 0; // > 0 when in FEVER mode
+    let autoRefillTimer = 0;
+
+    // Soft-body mesh (for wax / brulee / ice / bubbles)
+    const nodes = [];
+    let restArea = 1;
+    let bodyX = 0, bodyY = 0, bodyVx = 0, bodyVy = 0;
+
+    // Mode-specific structures
+    let shellCells = [];
+    let pearls = [];
+    let berries = []; // 3 berries for tanghulu
+    let chalkBlocks = []; // ~56 voxel chunks for chalk mode
+
+    // Shared tactile FX & persistent tabletop debris
+    const dimples = [];
+    const debris = []; // flying shards that bounce & pile up at floorY!
+    const particles = [];
+    const smokePuffs = [];
+    const shockwaves = [];
+    const floatWords = [];
+    const coreFlakes = [];
+    for (let i = 0; i < 20; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const r = Math.sqrt(Math.random()) * 0.74;
+      coreFlakes.push({ nx: Math.cos(a) * r, ny: Math.sin(a) * r, r: 0.024 + Math.random() * 0.045, rot: Math.random() * 6 });
+    }
+
+    // ================= Voronoi Cell Builder =================
+    function clipHalfPlane(poly, px, py, nx, ny) {
+      const out = [];
+      for (let i = 0; i < poly.length; i++) {
+        const a = poly[i], b = poly[(i + 1) % poly.length];
+        const da = (a.nx - px) * nx + (a.ny - py) * ny;
+        const db = (b.nx - px) * nx + (b.ny - py) * ny;
+        if (da <= 0) {
+          out.push(a);
+          if (db > 0) {
+            const t = da / (da - db);
+            out.push({ nx: a.nx + (b.nx - a.nx) * t, ny: a.ny + (b.ny - a.ny) * t });
+          }
+        } else if (db <= 0) {
+          const t = da / (da - db);
+          out.push({ nx: a.nx + (b.nx - a.nx) * t, ny: a.ny + (b.ny - a.ny) * t });
+        }
+      }
+      return out;
+    }
+
+    function buildVoronoiShell(ring1 = 7, ring2 = 15, bound = 1.44) {
+      const seeds = [{ nx: (Math.random() - 0.5) * 0.1, ny: (Math.random() - 0.5) * 0.1 }];
+      const o1 = Math.random() * Math.PI * 2;
+      for (let i = 0; i < ring1; i++) {
+        const a = o1 + (i / ring1) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
+        const r = 0.41 + (Math.random() - 0.5) * 0.10;
+        seeds.push({ nx: Math.cos(a) * r * 1.05, ny: Math.sin(a) * r * 0.96 });
+      }
+      const o2 = Math.random() * Math.PI * 2;
+      for (let i = 0; i < ring2; i++) {
+        const a = o2 + (i / ring2) * Math.PI * 2 + (Math.random() - 0.5) * 0.22;
+        const r = 0.85 + (Math.random() - 0.5) * 0.12;
+        seeds.push({ nx: Math.cos(a) * r * 1.06, ny: Math.sin(a) * r * 0.96 });
+      }
+      const cells = [];
+      for (let i = 0; i < seeds.length; i++) {
+        let poly = [{ nx: -bound, ny: -bound }, { nx: bound, ny: -bound }, { nx: bound, ny: bound }, { nx: -bound, ny: bound }];
+        const si = seeds[i];
+        for (let j = 0; j < seeds.length; j++) {
+          if (i === j) continue;
+          const sj = seeds[j];
+          poly = clipHalfPlane(poly, (si.nx + sj.nx) * 0.5, (si.ny + sj.ny) * 0.5, sj.nx - si.nx, sj.ny - si.ny);
+          if (poly.length < 3) break;
+        }
+        if (poly.length < 3) continue;
+        const cracks = [];
+        for (let b = 0; b < 4; b++) {
+          const v = poly[(b * 2) % poly.length];
+          cracks.push([
+            { nx: si.nx, ny: si.ny },
+            { nx: (si.nx + v.nx) * 0.5 + (Math.random() - 0.5) * 0.08, ny: (si.ny + v.ny) * 0.5 + (Math.random() - 0.5) * 0.08 },
+            { nx: v.nx, ny: v.ny }
+          ]);
+        }
+        cells.push({
+          cx: si.nx, cy: si.ny, verts: poly, cracks,
+          hp: 2, shade: (Math.random() - 0.5) * 0.16,
+          joltX: 0, joltY: 0, flash: 0
+        });
+      }
+      return cells;
+    }
+
+    function buildBubbles() {
+      pearls = [];
+      const sp = 0.34;
+      const rows = [
+        { y: -sp * 2.0, cols: [-1, 0, 1] },
+        { y: -sp * 1.0, cols: [-2, -1, 0, 1, 2] },
+        { y: 0, cols: [-2.5, -1.5, -0.5, 0.5, 1.5, 2.5] },
+        { y: sp * 1.0, cols: [-2, -1, 0, 1, 2] },
+        { y: sp * 2.0, cols: [-1, 0, 1] }
+      ];
+      // Total = 22 chunky juicy pearls!
+      const pals = [
+        ['#fff0f7', '#ff8cc8', '#db2777'],
+        ['#fffbeb', '#fcd34d', '#ea580c'],
+        ['#ecfeff', '#67e8f9', '#0284c7'],
+        ['#f0fdf4', '#86efac', '#16a34a'],
+        ['#f5f3ff', '#c4b5fd', '#7c3aed']
+      ];
+      let idx = 0;
+      for (const row of rows) {
+        for (const col of row.cols) {
+          pearls.push({
+            nx: col * sp * 0.90, ny: row.y * 0.85,
+            r: 0.145, popped: false, pal: pals[idx % pals.length]
+          });
+          idx++;
+        }
+      }
+    }
+
+    function buildTanghulu() {
+      berries = [];
+      const offsets = [-0.95, 0, 0.95];
+      const r = baseR * 0.47;
+      for (let i = 0; i < 3; i++) {
+        // Each berry has 9 crystal sugar-glass shell facets
+        const cells = buildVoronoiShell(4, 6, 1.25);
+        const seeds = [];
+        for (let s = 0; s < 14; s++) {
+          const a = Math.random() * Math.PI * 2;
+          const dist = 0.25 + Math.random() * 0.58;
+          seeds.push({ nx: Math.cos(a) * dist, ny: Math.sin(a) * dist });
+        }
+        berries.push({
+          ox: 0,
+          oy: offsets[i] * r * 1.92,
+          r,
+          sx: 1, sy: 1, svx: 0, svy: 0,
+          cells,
+          seeds
+        });
+      }
+    }
+
+    function buildChalk() {
+      chalkBlocks = [];
+      const cols = 7, rows = 8;
+      const bw = (baseR * 1.88) / cols;
+      const bh = (baseR * 2.02) / rows;
+      const startX = -((cols - 1) * bw) * 0.5;
+      const startY = -((rows - 1) * bh) * 0.5;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          // Slightly chamfer corners for a real chunky gym-chalk block silhouette
+          const isCorner = (r === 0 || r === rows - 1) && (c === 0 || c === cols - 1);
+          if (isCorner) continue;
+          chalkBlocks.push({
+            lx: startX + c * bw,
+            ly: startY + r * bh,
+            w: bw + 1.2,
+            h: bh + 1.2,
+            hp: 2, // 2 = solid, 1 = cracked, 0 = crumbled into dust!
+            shade: (Math.random() - 0.5) * 0.10,
+            joltX: 0, joltY: 0,
+            crackAngle: Math.random() * Math.PI
+          });
+        }
+      }
+    }
+
+    // ================= Soft-Body Mesh =================
+    function computeArea(arr, rest = false) {
+      let a = 0;
+      for (let i = 0; i < arr.length; i++) {
+        const p1 = arr[i], p2 = arr[(i + 1) % arr.length];
+        a += (rest ? p1.rx : p1.x) * (rest ? p2.ry : p2.y) - (rest ? p2.rx : p2.x) * (rest ? p1.ry : p1.y);
+      }
+      return Math.abs(a) * 0.5;
+    }
+
+    function initMesh(pop = false) {
+      const m = MODES[currentMode];
+      nodes.length = 0;
+      for (let i = 0; i < NODE_COUNT; i++) {
+        const pt = m.shapeFn((i / NODE_COUNT) * Math.PI * 2);
+        const rx = pt.x * baseR, ry = pt.y * baseR;
+        nodes.push({ rx, ry, x: pop ? rx * 0.82 : rx, y: pop ? ry * 1.15 : ry, vx: 0, vy: 0 });
+      }
+      for (let i = 0; i < NODE_COUNT; i++) {
+        const n1 = nodes[(i + 1) % NODE_COUNT], n2 = nodes[(i + 2) % NODE_COUNT];
+        nodes[i].l1 = Math.hypot(n1.rx - nodes[i].rx, n1.ry - nodes[i].ry);
+        nodes[i].l2 = Math.hypot(n2.rx - nodes[i].rx, n2.ry - nodes[i].ry);
+      }
+      restArea = computeArea(nodes, true);
+      bodyX = 0; bodyY = 0; bodyVx = 0; bodyVy = 0;
+      dimples.length = 0;
+    }
+
+    function getProgress() {
+      if (currentMode === 'bubbles') {
+        if (!pearls.length) return 0;
+        return pearls.filter((p) => p.popped).length / pearls.length;
+      }
+      if (currentMode === 'tanghulu') {
+        let total = 0, broken = 0;
+        for (const b of berries) {
+          for (const c of b.cells) {
+            total++;
+            if (c.hp === 0) broken += 1;
+            else if (c.hp === 1) broken += 0.35;
+          }
+        }
+        return total ? Math.min(1, broken / total) : 0;
+      }
+      if (currentMode === 'chalk') {
+        if (!chalkBlocks.length) return 0;
+        let broken = 0;
+        for (const b of chalkBlocks) {
+          if (b.hp === 0) broken += 1;
+          else if (b.hp === 1) broken += 0.35;
+        }
+        return Math.min(1, broken / chalkBlocks.length);
+      }
+      if (!shellCells.length) return 0;
+      let broken = 0;
+      for (const c of shellCells) {
+        if (c.hp === 0) broken += 1;
+        else if (c.hp === 1) broken += 0.35;
+      }
+      return Math.min(1, broken / shellCells.length);
+    }
+
+    function isFullyCleared() {
+      if (currentMode === 'bubbles') return pearls.every((p) => p.popped);
+      if (currentMode === 'tanghulu') return berries.every((b) => b.cells.every((c) => c.hp === 0));
+      if (currentMode === 'chalk') return chalkBlocks.every((b) => b.hp === 0);
+      return shellCells.every((c) => c.hp === 0);
+    }
+
+    function updateHUD() {
+      const m = MODES[currentMode];
+      pctLabel.textContent = m.label;
+      pctVal.textContent = `${Math.round(getProgress() * 100)}%`;
+      totalCountEl.textContent = String(totalScore);
+      const done = isFullyCleared();
+      recoatBtn.classList.toggle('recoat-glow', done);
+      if (done && (currentMode === 'bubbles' || currentMode === 'chalk') && autoRefillTimer <= 0) {
+        autoRefillTimer = 1.6;
+      }
+    }
+
+    function resetToy(playSound = true) {
+      recoatAnim = 0;
+      autoRefillTimer = 0;
+      combo = 0; comboTimer = 0;
+      comboPill.classList.remove('show');
+      recoatBtn.classList.remove('recoat-glow');
+      const m = MODES[currentMode];
+      smashBtn.textContent = m.smash;
+      recoatBtn.textContent = m.recoat;
+
+      if (currentMode === 'bubbles') buildBubbles();
+      else if (currentMode === 'tanghulu') buildTanghulu();
+      else if (currentMode === 'chalk') buildChalk();
+      else shellCells = buildVoronoiShell(7, 15, 1.44);
+
+      initMesh(true);
+      updateHUD();
+      if (playSound) {
+        playSfx('recoat', 1.0, 0.9);
+        triggerHaptic(32);
+      }
+    }
+
+    // ================= Juice, Fever & Debris Helpers =================
+    function addJuice(x, y, power = 1, customWord = null) {
+      totalScore += 1;
+      combo += 1;
+      comboTimer = 1.2;
+
+      if (combo >= 2) {
+        comboPill.textContent = feverTime > 0
+          ? `🔥 x${combo} FEVER!`
+          : (currentMode === 'bubbles' ? `x${combo} 连爆!` : `x${combo} 连脆!`);
+        comboPill.classList.add('show');
+      }
+
+      if (feverTime <= 0) {
+        fever = Math.min(100, fever + 6.5 * power);
+        if (fever >= 100) {
+          feverTime = 5.5;
+          feverWrap.classList.add('fever-active');
+          shakeMag = Math.max(shakeMag, 9);
+          playSfx('feverBoom', 1.0, 0.95);
+          triggerHaptic(15);
+          spawnParticles(cx, cy, 'gold', 24);
+          floatWords.push({ x: cx, y: cy - baseR * 0.5, vy: -1.8, text: '🔥 FEVER 暴走!', life: 1.4, scale: 1.45, gold: true });
+        }
+      }
+
+      const words = MODES[currentMode].words;
+      const txt = customWord || (feverTime > 0 ? '极爽!!' : (combo >= 8 ? '爽翻!' : words[Math.floor(Math.random() * words.length)]));
+      floatWords.push({
+        x: x + (Math.random() - 0.5) * 28,
+        y: y - 16,
+        vy: -1.6 - Math.random() * 0.5,
+        text: txt,
+        life: 1,
+        scale: feverTime > 0 ? 1.28 : (combo >= 5 ? 1.15 : 1.0),
+        gold: feverTime > 0
+      });
+      if (floatWords.length > 12) floatWords.shift();
+      updateHUD();
+    }
+
+    function spawnParticles(x, y, type = 'crumb', count = 10) {
+      const m = MODES[currentMode];
+      const pal = type === 'gold' ? ['#ffe066', '#ff9f43', '#ffffff', '#ff6b9d']
+        : type === 'ooze' ? m.ooze : m.crumbs;
+      const mult = feverTime > 0 ? 1.5 : 1;
+      const total = Math.round(count * mult);
+      for (let i = 0; i < total; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const spd = (type === 'shatter' || type === 'gold' ? 3.2 : 1.9) + Math.random() * 5.2;
+        particles.push({
+          x, y,
+          vx: Math.cos(a) * spd,
+          vy: Math.sin(a) * spd - (type === 'ooze' ? 1.5 : 2.6),
+          size: type === 'ooze' ? (3.5 + Math.random() * 5) : (2.6 + Math.random() * 5.2),
+          rot: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 0.36,
+          life: 1,
+          decay: type === 'ooze' ? 0.022 : 0.015 + Math.random() * 0.015,
+          color: pal[i % pal.length],
+          isShard: type !== 'ooze'
+        });
+      }
+      shockwaves.push({
+        x, y,
+        r: 8,
+        maxR: (type === 'shatter' || type === 'gold') ? 68 : 40,
+        life: 1,
+        color: feverTime > 0 ? '#ffe066' : m.crackGlow
+      });
+    }
+
+    function spawnChalkSmoke(x, y, count = 4) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const s = 0.6 + Math.random() * 1.8;
+        smokePuffs.push({
+          x: x + (Math.random() - 0.5) * 14,
+          y: y + (Math.random() - 0.5) * 14,
+          vx: Math.cos(a) * s,
+          vy: Math.sin(a) * s - 0.8,
+          r: 12 + Math.random() * 18,
+          life: 0.72 + Math.random() * 0.28,
+          color: currentMode === 'ice' ? 'rgba(210, 244, 255, ALPHA)' : 'rgba(235, 255, 248, ALPHA)'
+        });
+      }
+      if (smokePuffs.length > 36) smokePuffs.splice(0, smokePuffs.length - 36);
+    }
+
+    function pushDebris(x, y, localPoly, modeKey, shade, vx, vy) {
+      debris.push({
+        x, y, vx, vy,
+        rot: (Math.random() - 0.5) * 0.3,
+        vr: (Math.random() - 0.5) * 0.32,
+        poly: localPoly,
+        mode: modeKey,
+        shade,
+        settled: false,
+        bounces: 0
+      });
+      if (debris.length > 48) debris.shift();
+    }
+
+    function applyMeshImpulse(sx, sy, power = 7) {
+      const lx = sx - (cx + bodyX), ly = sy - (cy + bodyY);
+      for (let i = 0; i < NODE_COUNT; i++) {
+        const n = nodes[i], dx = n.x - lx, dy = n.y - ly;
+        const d = Math.hypot(dx, dy) + 1;
+        const w = Math.exp(-(d * d) / (baseR * baseR * 0.65));
+        n.vx += (dx / d) * power * w;
+        n.vy += (dy / d) * power * w;
+      }
+    }
+
+    // ================= Mode Crack / Smash Actions =================
+    function hitVoronoiCell(cell, hitX, hitY, forceBreak = false, silent = false) {
+      if (cell.hp <= 0) return false;
+      cell.hp = (forceBreak || feverTime > 0) ? 0 : cell.hp - 1;
+      cell.flash = 1;
+      cell.joltX = (Math.random() - 0.5) * 8;
+      cell.joltY = (Math.random() - 0.5) * 8;
+      const center = deformInterior(cell.cx, cell.cy);
+
+      if (cell.hp === 1) {
+        shakeMag = Math.max(shakeMag, 3.8);
+        applyMeshImpulse(hitX, hitY, 5.2);
+        spawnParticles(hitX, hitY, 'crumb', 8);
+        if (currentMode === 'ice') spawnChalkSmoke(hitX, hitY, 2);
+        if (!silent) {
+          playModeCrack('crack', combo);
+          triggerHaptic(20);
+          addJuice(hitX, hitY, 0.8);
+        }
+      } else {
+        const sv = cell.verts.map((v) => deformInterior(v.nx, v.ny));
+        let sx = 0, sy = 0;
+        for (const p of sv) { sx += p.x; sy += p.y; }
+        sx /= sv.length; sy /= sv.length;
+        const localPoly = sv.map((p) => ({ x: p.x - sx, y: p.y - sy }));
+        const dx = sx - (cx + bodyX), dy = sy - (cy + bodyY), dl = Math.hypot(dx, dy) + 1;
+        const spd = 3.5 + Math.random() * 4.5;
+        pushDebris(sx, sy, localPoly, currentMode, cell.shade, (dx / dl) * spd + (Math.random() - 0.5) * 3, (dy / dl) * spd - 4.2 - Math.random() * 2.5);
+
+        hitStopTimer = 0.016; // Crisp 16ms impact hit-stop!
+        shakeMag = Math.max(shakeMag, 7.2);
+        applyMeshImpulse(center.x, center.y, 10.5);
+        spawnParticles(center.x, center.y, 'shatter', 14);
+        if (currentMode === 'ice') spawnChalkSmoke(center.x, center.y, 4);
+
+        dimples.push({
+          pointerId: null, lx: center.x - (cx + bodyX), ly: center.y - (cy + bodyY),
+          r: baseR * 0.34, depth: 0.85, vel: 0, active: false
+        });
+        if (!silent) {
+          playModeCrack('shatter', combo);
+          triggerHaptic(18);
+          addJuice(center.x, center.y, 1.3);
+        }
+      }
+      updateHUD();
+      return true;
+    }
+
+    function hitTanghulu(px, py, forceBreak = false) {
+      for (const b of berries) {
+        const bx = cx + bodyX + b.ox;
+        const by = cy + bodyY + b.oy;
+        const dist = Math.hypot(px - bx, py - by);
+        if (dist > b.r * 1.18) continue;
+
+        // Find closest intact sugar cell on this berry
+        let best = null, bestD = Infinity;
+        for (const c of b.cells) {
+          if (c.hp <= 0) continue;
+          const ptX = bx + c.cx * b.r * b.sx;
+          const ptY = by + c.cy * b.r * b.sy;
+          const d = Math.hypot(px - ptX, py - ptY);
+          if (d < bestD) { bestD = d; best = c; }
+        }
+
+        // Squash the berry!
+        b.svx += 4.2;
+        b.svy -= 3.6;
+
+        if (best) {
+          best.hp = (forceBreak || feverTime > 0) ? 0 : best.hp - 1;
+          best.flash = 1;
+          best.joltX = (Math.random() - 0.5) * 6;
+          best.joltY = (Math.random() - 0.5) * 6;
+          if (best.hp === 0) {
+            const sv = best.verts.map((v) => ({ x: bx + v.nx * b.r * b.sx, y: by + v.ny * b.r * b.sy }));
+            let sx = 0, sy = 0;
+            for (const p of sv) { sx += p.x; sy += p.y; }
+            sx /= sv.length; sy /= sv.length;
+            const localPoly = sv.map((p) => ({ x: p.x - sx, y: p.y - sy }));
+            const dx = sx - bx, dy = sy - by, dl = Math.hypot(dx, dy) + 1;
+            pushDebris(sx, sy, localPoly, 'tanghulu', best.shade, (dx / dl) * 4.5 + (Math.random() - 0.5) * 2.5, (dy / dl) * 3 - 4.5);
+            hitStopTimer = 0.015;
+            shakeMag = Math.max(shakeMag, 6.2);
+            spawnParticles(sx, sy, 'shatter', 13);
+            playModeCrack('shatter', combo);
+            triggerHaptic(18);
+            addJuice(sx, sy, 1.3);
+          } else {
+            shakeMag = Math.max(shakeMag, 3.2);
+            spawnParticles(px, py, 'crumb', 7);
+            playModeCrack('crack', combo);
+            triggerHaptic(20);
+            addJuice(px, py, 0.8);
+          }
+          return true;
+        } else {
+          // Exposed juicy strawberry squish!
+          spawnParticles(px, py, 'ooze', 8);
+          playSfx('gooSquish', 0.95 + Math.random() * 0.2, 0.9);
+          triggerHaptic(32);
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function hitChalkAt(px, py, radius = 38, forceBreak = false, silent = false) {
+      let hitAny = false;
+      const ox = cx + bodyX, oy = cy + bodyY;
+      for (const b of chalkBlocks) {
+        if (b.hp <= 0) continue;
+        const bx = ox + b.lx, by = oy + b.ly;
+        if (Math.hypot(px - bx, py - by) <= radius) {
+          b.hp = (forceBreak || feverTime > 0) ? 0 : b.hp - 1;
+          b.joltX = (Math.random() - 0.5) * 6;
+          b.joltY = (Math.random() - 0.5) * 6;
+          hitAny = true;
+          if (b.hp === 0) {
+            const hw = b.w * 0.48, hh = b.h * 0.48;
+            const poly = [
+              { x: -hw, y: -hh * 0.9 }, { x: hw * 0.9, y: -hh },
+              { x: hw, y: hh * 0.85 }, { x: -hw * 0.85, y: hh }
+            ];
+            pushDebris(bx, by, poly, 'chalk', b.shade, (Math.random() - 0.5) * 6.5, -2.5 - Math.random() * 3.5);
+            spawnParticles(bx, by, 'shatter', 9);
+            spawnChalkSmoke(bx, by, 3);
+          } else {
+            spawnParticles(bx, by, 'crumb', 5);
+            spawnChalkSmoke(bx, by, 1);
+          }
+        }
+      }
+      if (hitAny && !silent) {
+        shakeMag = Math.max(shakeMag, 4.8);
+        bodyVx += (Math.random() - 0.5) * 4;
+        bodyVy += 2.5;
+        playModeCrack('shatter', combo);
+        triggerHaptic(18);
+        addJuice(px, py, 0.95);
+      }
+      return hitAny;
+    }
+
+    function popPearlAt(px, py) {
+      let popped = false;
+      for (const p of pearls) {
+        if (p.popped) continue;
+        const pt = deformInterior(p.nx, p.ny);
+        if (Math.hypot(px - pt.x, py - pt.y) <= p.r * baseR * 1.24) {
+          p.popped = true;
+          popped = true;
+          shakeMag = Math.max(shakeMag, 4.0);
+          applyMeshImpulse(pt.x, pt.y, 7.2);
+          spawnParticles(pt.x, pt.y, 'shatter', 10);
+          spawnParticles(pt.x, pt.y, 'ooze', 6);
+          dimples.push({
+            pointerId: null, lx: pt.x - (cx + bodyX), ly: pt.y - (cy + bodyY),
+            r: baseR * 0.24, depth: 0.85, vel: 0, active: false
+          });
+          playPop(combo);
+          triggerHaptic(16);
+          addJuice(pt.x, pt.y, 0.9);
+        }
+      }
+      return popped;
+    }
+
+    function megaSmash() {
+      ensureAudio();
+      markInteracted();
+      if (isFullyCleared()) { resetToy(true); return; }
+
+      if (currentMode === 'bubbles') {
+        const list = pearls.filter((p) => !p.popped).slice(0, 8);
+        list.forEach((p, idx) => {
+          setTimeout(() => {
+            if (currentMode !== 'bubbles' || p.popped) return;
+            const pt = deformInterior(p.nx, p.ny);
+            popPearlAt(pt.x, pt.y);
+          }, idx * 42);
+        });
+        return;
+      }
+
+      if (currentMode === 'tanghulu') {
+        let count = 0;
+        for (const b of berries) {
+          const intact = b.cells.filter((c) => c.hp > 0);
+          for (let i = 0; i < Math.min(3, intact.length); i++) {
+            const pick = intact.splice(Math.floor(Math.random() * intact.length), 1)[0];
+            const bx = cx + bodyX + b.ox + pick.cx * b.r;
+            const by = cy + bodyY + b.oy + pick.cy * b.r;
+            hitTanghulu(bx, by, true);
+            count++;
+          }
+        }
+        if (count > 0) {
+          playModeCrack('mega', combo);
+          shakeMag = 9;
+        }
+        return;
+      }
+
+      if (currentMode === 'chalk') {
+        const intact = chalkBlocks.filter((b) => b.hp > 0);
+        const batch = Math.min(intact.length, 10);
+        for (let i = 0; i < batch; i++) {
+          const b = intact.splice(Math.floor(Math.random() * intact.length), 1)[0];
+          hitChalkAt(cx + bodyX + b.lx, cy + bodyY + b.ly, 22, true, true);
+        }
+        playModeCrack('mega', combo);
+        triggerHaptic(16);
+        shakeMag = 8.5;
+        addJuice(cx, cy, 2.2, '粉碎爽!');
+        return;
+      }
+
+      const intact = shellCells.filter((c) => c.hp > 0);
+      const count = Math.min(intact.length, 6);
+      for (let i = 0; i < count; i++) {
+        const cell = intact.splice(Math.floor(Math.random() * intact.length), 1)[0];
+        const pt = deformInterior(cell.cx, cell.cy);
+        hitVoronoiCell(cell, pt.x, pt.y, true, i > 0);
+      }
+      playModeCrack('mega', combo);
+      triggerHaptic(15);
+      shakeMag = 9.5;
+      addJuice(cx, cy, 2.0, '整颗爆壳!');
+    }
+
+    // ================= Touch & Multi-Touch Input =================
+    const pointers = new Map();
+    let lastSwipeTime = 0;
+    let lastPinchDist = null;
+    let lastTouchTs = 0;
+
+    function isPointInBody(px, py) {
+      if (currentMode === 'tanghulu') {
+        for (const b of berries) {
+          if (Math.hypot(px - (cx + bodyX + b.ox), py - (cy + bodyY + b.oy)) <= b.r * 1.15) return true;
+        }
+        return false;
+      }
+      if (currentMode === 'chalk') {
+        return Math.abs(px - (cx + bodyX)) < baseR * 1.02 && Math.abs(py - (cy + bodyY)) < baseR * 1.08;
+      }
+      const lx = px - (cx + bodyX), ly = py - (cy + bodyY);
+      let inside = false;
+      for (let i = 0, j = NODE_COUNT - 1; i < NODE_COUNT; j = i++) {
+        const xi = nodes[i].x, yi = nodes[i].y, xj = nodes[j].x, yj = nodes[j].y;
+        const hit = ((yi > ly) !== (yj > ly)) && (lx < ((xj - xi) * (ly - yi)) / (yj - yi + 1e-6) + xi);
+        if (hit) inside = !inside;
+      }
+      return inside;
+    }
+
+    function markInteracted() {
+      if (!hasInteracted) {
+        hasInteracted = true;
+        hintLine.classList.add('fade');
+      }
+    }
+
+    function scatterDebrisNear(px, py, vx, vy) {
+      for (const sh of debris) {
+        const dx = sh.x - px, dy = sh.y - py;
+        const d = Math.hypot(dx, dy) + 1;
+        if (d < 70) {
+          sh.settled = false;
+          sh.vx += (dx / d) * 3.5 + vx * 0.4;
+          sh.vy += (dy / d) * 3.5 + vy * 0.4 - 2.2;
+          sh.vr += (Math.random() - 0.5) * 0.25;
+        }
+      }
+    }
+
+    function handleDown(id, x, y) {
+      markInteracted();
+      ensureAudio();
+      const inside = isPointInBody(x, y);
+      const ptr = { id, x, y, prevX: x, prevY: y, vx: 0, vy: 0, inside, dimple: null };
+
+      if (!inside) {
+        scatterDebrisNear(x, y, 0, -2);
+      } else if (currentMode === 'tanghulu') {
+        hitTanghulu(x, y, false);
+      } else if (currentMode === 'chalk') {
+        if (!hitChalkAt(x, y, 42, false, false)) {
+          scatterDebrisNear(x, y, 0, -3);
+        }
+      } else if (currentMode === 'bubbles') {
+        if (!popPearlAt(x, y)) {
+          playSfx('gooSquish', 0.95 + Math.random() * 0.2, 0.85);
+          triggerHaptic(32);
+          applyMeshImpulse(x, y, 6);
+        }
+      } else {
+        // Voronoi shell modes (wax / brulee / ice)
+        let best = null, bestD = Infinity;
+        for (const c of shellCells) {
+          if (c.hp <= 0) continue;
+          const pt = deformInterior(c.cx, c.cy);
+          const d = Math.hypot(x - pt.x, y - pt.y);
+          if (d < bestD && d < baseR * 0.44) { bestD = d; best = c; }
+        }
+        if (best) {
+          hitVoronoiCell(best, x, y, false, false);
+          // Fever or shatter splash damages an adjacent piece for extra crunch!
+          if (best.hp === 0) {
+            for (const other of shellCells) {
+              if (other.hp > 0 && Math.hypot(other.cx - best.cx, other.cy - best.cy) < 0.48) {
+                if (feverTime > 0 || Math.random() < 0.6) {
+                  const opt = deformInterior(other.cx, other.cy);
+                  hitVoronoiCell(other, opt.x, opt.y, feverTime > 0, true);
+                }
+                if (feverTime <= 0) break;
+              }
+            }
+          }
+        } else {
+          // Exposed ultra-gooey core!
+          applyMeshImpulse(x, y, 9.5);
+          playSfx('gooSquish', 0.92 + Math.random() * 0.22, 0.95);
+          triggerHaptic(32);
+          spawnParticles(x, y, 'ooze', 8);
+        }
+
+        const d = {
+          pointerId: id, lx: x - (cx + bodyX), ly: y - (cy + bodyY),
+          r: baseR * 0.34, depth: 0.28, vel: 0, active: true
+        };
+        dimples.push(d);
+        if (dimples.length > 10) dimples.shift();
+        ptr.dimple = d;
+      }
+
+      pointers.set(id, ptr);
+      if (pointers.size === 2) {
+        const arr = Array.from(pointers.values());
+        lastPinchDist = Math.hypot(arr[1].x - arr[0].x, arr[1].y - arr[0].y);
+      }
+    }
+
+    function handleMove(id, x, y) {
+      const ptr = pointers.get(id);
+      if (!ptr) return;
+      ptr.prevX = ptr.x; ptr.prevY = ptr.y;
+      ptr.x = x; ptr.y = y;
+      ptr.vx = x - ptr.prevX; ptr.vy = y - ptr.prevY;
+      const spd = Math.hypot(ptr.vx, ptr.vy);
+
+      const inside = isPointInBody(x, y);
+      ptr.inside = inside;
+      if (ptr.dimple) {
+        ptr.dimple.lx = x - (cx + bodyX);
+        ptr.dimple.ly = y - (cy + bodyY);
+      }
+
+      if (!inside) {
+        scatterDebrisNear(x, y, ptr.vx, ptr.vy);
+      } else {
+        const now = performance.now();
+        if (currentMode === 'bubbles') {
+          popPearlAt(x, y);
+        } else if (currentMode === 'chalk' && spd > 3.5 && now - lastSwipeTime > 60) {
+          if (hitChalkAt(x, y, 36, false, false)) lastSwipeTime = now;
+        } else if (currentMode === 'tanghulu' && spd > 4.5 && now - lastSwipeTime > 68) {
+          if (hitTanghulu(x, y, false)) lastSwipeTime = now;
+        } else if (spd > 4.5 && now - lastSwipeTime > 68) {
+          let best = null, bestD = Infinity;
+          for (const c of shellCells) {
+            if (c.hp <= 0) continue;
+            const pt = deformInterior(c.cx, c.cy);
+            const d = Math.hypot(x - pt.x, y - pt.y);
+            if (d < bestD && d < baseR * 0.42) { bestD = d; best = c; }
+          }
+          if (best) {
+            lastSwipeTime = now;
+            hitVoronoiCell(best, x, y, false, false);
+          } else if (spd > 10 && Math.random() < 0.28) {
+            spawnParticles(x, y, 'ooze', 2);
+            triggerHaptic(75);
+          }
+        }
+      }
+
+      // Two-finger PINCH-TO-EXPLODE!
+      if (pointers.size >= 2) {
+        const arr = Array.from(pointers.values());
+        const dist = Math.hypot(arr[1].x - arr[0].x, arr[1].y - arr[0].y);
+        if (lastPinchDist !== null && lastPinchDist - dist > 26) {
+          lastPinchDist = dist;
+          megaSmash();
+        } else if (lastPinchDist === null || dist > lastPinchDist) {
+          lastPinchDist = dist;
+        }
+      }
+    }
+
+    function handleUp(id) {
+      const ptr = pointers.get(id);
+      if (!ptr) return;
+      if (ptr.dimple) { ptr.dimple.active = false; ptr.dimple.pointerId = null; }
+      pointers.delete(id);
+      if (pointers.size < 2) lastPinchDist = null;
+    }
+
+    // Direct touch events for synchronous iPhone audio + multi-touch
+    canvas.addEventListener('touchstart', (e) => {
+      lastTouchTs = performance.now();
+      e.preventDefault();
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const t = e.changedTouches[i];
+        handleDown('t_' + t.identifier, t.clientX, t.clientY);
+      }
+    }, { passive: false });
+
+    canvas.addEventListener('touchmove', (e) => {
+      lastTouchTs = performance.now();
+      e.preventDefault();
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const t = e.changedTouches[i];
+        handleMove('t_' + t.identifier, t.clientX, t.clientY);
+      }
+    }, { passive: false });
+
+    canvas.addEventListener('touchend', (e) => {
+      lastTouchTs = performance.now();
+      for (let i = 0; i < e.changedTouches.length; i++) handleUp('t_' + e.changedTouches[i].identifier);
+    }, { passive: true });
+    canvas.addEventListener('touchcancel', (e) => {
+      for (let i = 0; i < e.changedTouches.length; i++) handleUp('t_' + e.changedTouches[i].identifier);
+    }, { passive: true });
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch' || performance.now() - lastTouchTs < 600) return;
+      e.preventDefault();
+      if (canvas.setPointerCapture) { try { canvas.setPointerCapture(e.pointerId); } catch (_) {} }
+      handleDown('p_' + e.pointerId, e.clientX, e.clientY);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch' || !pointers.has('p_' + e.pointerId)) return;
+      e.preventDefault();
+      handleMove('p_' + e.pointerId, e.clientX, e.clientY);
+    });
+    canvas.addEventListener('pointerup', (e) => handleUp('p_' + e.pointerId));
+    canvas.addEventListener('pointercancel', (e) => handleUp('p_' + e.pointerId));
+
+    // iPhone Shake-to-Scatter Fallen Crumbs!
+    window.addEventListener('devicemotion', (e) => {
+      const acc = e.accelerationIncludingGravity;
+      if (!acc) return;
+      if (Math.hypot(acc.x || 0, acc.y || 0) > 15) {
+        bodyVx += (acc.x || 0) * 0.25;
+        bodyVy -= (acc.y || 0) * 0.2;
+        for (const sh of debris) {
+          sh.settled = false;
+          sh.vx += (acc.x || 0) * 0.45 + (Math.random() - 0.5) * 2;
+          sh.vy -= 2.5 + Math.random() * 2;
+        }
+      }
+    });
+
+    // ================= UI Controls =================
+    function dismissWelcome() {
+      ensureAudio();
+      playModeCrack('shatter', 2);
+      triggerHaptic(15);
+      soundToast.classList.add('gone');
+      // Request iOS accelerometer permission politely if available
+      try {
+        if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+          DeviceMotionEvent.requestPermission().catch(() => {});
+        }
+      } catch (_) {}
+    }
+    soundToast.addEventListener('click', dismissWelcome);
+    soundToast.addEventListener('touchstart', (e) => { e.preventDefault(); dismissWelcome(); }, { passive: false });
+
+    modeChips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        ensureAudio();
+        const next = chip.getAttribute('data-mode');
+        if (!next || next === currentMode) return;
+        currentMode = next;
+        modeChips.forEach((c) => c.classList.toggle('active', c === chip));
+        debris.length = 0;
+        resetToy(true);
+      });
+    });
+
+    smashBtn.addEventListener('click', megaSmash);
+    recoatBtn.addEventListener('click', () => { ensureAudio(); markInteracted(); resetToy(true); });
+    sweepBtn.addEventListener('click', () => {
+      ensureAudio();
+      debris.length = 0;
+      playSfx('recoat', 1.3, 0.7);
+      triggerHaptic(20);
+    });
+
+    soundBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundIcon.textContent = soundEnabled ? '🔊' : '🔇';
+      soundLabel.textContent = soundEnabled ? '有声' : '静音';
+      if (soundEnabled) {
+        ensureAudio();
+        playModeCrack('shatter', 1);
+        triggerHaptic(20);
+      } else {
+        if (keepAliveAudio && !keepAliveAudio.paused) try { keepAliveAudio.pause(); } catch (_) {}
+        keepAliveActive = false;
+        if (rubGain && audioCtx) rubGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.02);
+      }
+    });
+
+    // ================= Physics Loop =================
+    function stepPhysics(dt) {
+      if (hitStopTimer > 0) {
+        hitStopTimer -= dt;
+        // Still allow shake during hit-stop for punchy visceral feel
+        if (shakeMag > 0.1) {
+          shakeX = (Math.random() - 0.5) * shakeMag * 2;
+          shakeY = (Math.random() - 0.5) * shakeMag * 2;
+        }
+        return;
+      }
+
+      const sub = 3, h = dt / sub;
+      const prog = getProgress();
+      const kShape = 29.0 - prog * 10.0;
+      const damping = 0.945 + prog * 0.018;
+      const ptrList = Array.from(pointers.values());
+
+      if (currentMode !== 'tanghulu' && currentMode !== 'chalk') {
+        for (let s = 0; s < sub; s++) {
+          const curA = computeArea(nodes, false);
+          const aRatio = Math.max(-0.55, Math.min(0.65, (restArea - curA) / (restArea || 1)));
+          for (let i = 0; i < NODE_COUNT; i++) {
+            const n = nodes[i], pr = nodes[(i - 1 + NODE_COUNT) % NODE_COUNT], nx = nodes[(i + 1) % NODE_COUNT];
+            const tx = nx.x - pr.x, ty = nx.y - pr.y, tl = Math.hypot(tx, ty) + 1e-5;
+            n.vx += ((n.rx - n.x) * kShape + (ty / tl) * aRatio * 96) * h;
+            n.vy += ((n.ry - n.y) * kShape + (-tx / tl) * aRatio * 96) * h;
+          }
+          for (let i = 0; i < NODE_COUNT; i++) {
+            const a = nodes[i], b = nodes[(i + 1) % NODE_COUNT], c = nodes[(i + 2) % NODE_COUNT];
+            const dx1 = b.x - a.x, dy1 = b.y - a.y, d1 = Math.hypot(dx1, dy1) + 1e-5;
+            const f1 = ((d1 - a.l1) / d1) * 58 * h;
+            a.vx += dx1 * f1; a.vy += dy1 * f1; b.vx -= dx1 * f1; b.vy -= dy1 * f1;
+            const dx2 = c.x - a.x, dy2 = c.y - a.y, d2 = Math.hypot(dx2, dy2) + 1e-5;
+            const f2 = ((d2 - a.l2) / d2) * 25 * h;
+            a.vx += dx2 * f2; a.vy += dy2 * f2; c.vx -= dx2 * f2; c.vy -= dy2 * f2;
+          }
+          for (const ptr of ptrList) {
+            const lx = ptr.x - (cx + bodyX), ly = ptr.y - (cy + bodyY);
+            const inf = baseR * 0.72, drag = 9 + prog * 9;
+            for (let i = 0; i < NODE_COUNT; i++) {
+              const n = nodes[i], dx = n.x - lx, dy = n.y - ly, dist = Math.hypot(dx, dy) + 1e-4;
+              if (ptr.inside) {
+                const w = Math.exp(-(dist * dist) / (inf * inf * 0.75));
+                n.vx += ((dx / dist) * 25 * w + ptr.vx * drag * w) * h;
+                n.vy += ((dy / dist) * 25 * w + ptr.vy * drag * w) * h;
+              } else if (dist < baseR * 0.42) {
+                const ov = (baseR * 0.42 - dist) / (baseR * 0.42);
+                n.vx += ((dx / dist) * ov * 170 + ptr.vx * 9 * ov) * h;
+                n.vy += ((dy / dist) * ov * 170 + ptr.vy * 9 * ov) * h;
+              }
+            }
+            if (ptr.inside) { bodyVx += ptr.vx * 1.8 * h; bodyVy += ptr.vy * 1.8 * h; }
+          }
+          bodyVx = (bodyVx - bodyX * 26 * h) * 0.94;
+          bodyVy = (bodyVy - bodyY * 26 * h) * 0.94;
+          bodyX = Math.max(-W * 0.16, Math.min(W * 0.16, bodyX + bodyVx * h * 18));
+          bodyY = Math.max(-H * 0.10, Math.min(H * 0.10, bodyY + bodyVy * h * 18));
+
+          const maxD = baseR * 0.65;
+          for (let i = 0; i < NODE_COUNT; i++) {
+            const n = nodes[i];
+            n.vx *= damping; n.vy *= damping;
+            const sp = Math.hypot(n.vx, n.vy);
+            if (sp > 42) { n.vx = (n.vx / sp) * 42; n.vy = (n.vy / sp) * 42; }
+            n.x += n.vx * h * 16; n.y += n.vy * h * 16;
+            const dx = n.x - n.rx, dy = n.y - n.ry, d = Math.hypot(dx, dy);
+            if (d > maxD) { n.x = n.rx + (dx / d) * maxD; n.y = n.ry + (dy / d) * maxD; }
+          }
+        }
+      } else {
+        bodyVx = (bodyVx - bodyX * 32 * dt) * 0.88;
+        bodyVy = (bodyVy - bodyY * 32 * dt) * 0.88;
+        bodyX += bodyVx * dt * 16;
+        bodyY += bodyVy * dt * 16;
+      }
+
+      // Tanghulu berry squash-and-stretch springs
+      if (currentMode === 'tanghulu') {
+        for (const b of berries) {
+          b.svx += (1 - b.sx) * 160 * dt;
+          b.svy += (1 - b.sy) * 160 * dt;
+          b.svx *= 0.86; b.svy *= 0.86;
+          b.sx = Math.max(0.75, Math.min(1.28, b.sx + b.svx * dt));
+          b.sy = Math.max(0.75, Math.min(1.28, b.sy + b.svy * dt));
+          for (const c of b.cells) {
+            c.joltX *= 0.78; c.joltY *= 0.78;
+            if (c.flash > 0) c.flash = Math.max(0, c.flash - dt * 7);
+          }
+        }
+      }
+
+      if (currentMode === 'chalk') {
+        for (const b of chalkBlocks) { b.joltX *= 0.76; b.joltY *= 0.76; }
+      }
+
+      let rubSpd = 0, coreActive = false;
+      for (const ptr of ptrList) {
+        rubSpd += Math.hypot(ptr.vx, ptr.vy);
+        if (ptr.inside && (currentMode === 'bubbles' || prog > 0.25)) coreActive = true;
+        ptr.vx *= 0.62; ptr.vy *= 0.62;
+      }
+      updateRub(rubSpd, coreActive);
+
+      for (let i = dimples.length - 1; i >= 0; i--) {
+        const d = dimples[i];
+        if (d.active) { d.depth += (1 - d.depth) * Math.min(1, dt * 16); d.vel = 0; }
+        else {
+          d.vel += (-d.depth * 130 - d.vel * 9.5) * dt;
+          d.depth += d.vel * dt;
+          if (Math.abs(d.depth) < 0.015 && Math.abs(d.vel) < 0.08) dimples.splice(i, 1);
+        }
+      }
+
+      for (const c of shellCells) {
+        c.joltX *= 0.78; c.joltY *= 0.78;
+        if (c.flash > 0) c.flash = Math.max(0, c.flash - dt * 7);
+      }
+
+      // Persistent Tabletop Debris Physics (shards bounce & pile up at the bottom!)
+      for (const sh of debris) {
+        if (sh.settled) continue;
+        sh.x += sh.vx;
+        sh.y += sh.vy;
+        sh.vy += 0.42;
+        sh.vx *= 0.985;
+        sh.rot += sh.vr;
+        if (sh.x < 24) { sh.x = 24; sh.vx = Math.abs(sh.vx) * 0.5; }
+        if (sh.x > W - 24) { sh.x = W - 24; sh.vx = -Math.abs(sh.vx) * 0.5; }
+        const shelf = floorY + ((sh.shade * 90) % 24);
+        if (sh.y >= shelf) {
+          sh.y = shelf;
+          sh.vy = -sh.vy * 0.36;
+          sh.vx *= 0.68;
+          sh.vr *= 0.55;
+          sh.bounces++;
+          if (sh.bounces >= 3 || Math.abs(sh.vy) < 0.9) {
+            sh.vy = 0; sh.vx = 0; sh.vr = 0; sh.settled = true;
+          }
+        }
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.x += pt.vx; pt.y += pt.vy; pt.vy += pt.isShard ? 0.25 : 0.14; pt.rot += pt.vr; pt.life -= pt.decay;
+        if (pt.life <= 0) particles.splice(i, 1);
+      }
+      for (let i = smokePuffs.length - 1; i >= 0; i--) {
+        const sm = smokePuffs[i];
+        sm.x += sm.vx; sm.y += sm.vy; sm.r += dt * 32; sm.life -= dt * 1.1;
+        if (sm.life <= 0) smokePuffs.splice(i, 1);
+      }
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const sw = shockwaves[i];
+        sw.r += (sw.maxR - sw.r) * 0.24; sw.life -= dt * 4.2;
+        if (sw.life <= 0) shockwaves.splice(i, 1);
+      }
+      for (let i = floatWords.length - 1; i >= 0; i--) {
+        const fw = floatWords[i];
+        fw.y += fw.vy; fw.vy *= 0.93; fw.life -= dt * 1.5;
+        if (fw.life <= 0) floatWords.splice(i, 1);
+      }
+
+      if (shakeMag > 0.1) {
+        shakeX = (Math.random() - 0.5) * shakeMag * 2;
+        shakeY = (Math.random() - 0.5) * shakeMag * 2;
+        shakeMag *= 0.78;
+      } else { shakeMag = 0; shakeX = 0; shakeY = 0; }
+
+      if (recoatAnim < 1) recoatAnim = Math.min(1, recoatAnim + dt * 3.2);
+      if (comboTimer > 0) {
+        comboTimer -= dt;
+        if (comboTimer <= 0) { combo = 0; comboPill.classList.remove('show'); }
+      }
+
+      if (feverTime > 0) {
+        feverTime -= dt;
+        fever = Math.max(0, (feverTime / 5.5) * 100);
+        if (feverTime <= 0) {
+          feverTime = 0; fever = 0;
+          feverWrap.classList.remove('fever-active');
+        }
+      } else if (fever > 0) {
+        fever = Math.max(0, fever - dt * 5.5);
+      }
+      feverFill.style.width = `${Math.round(fever)}%`;
+
+      if (autoRefillTimer > 0) {
+        autoRefillTimer -= dt;
+        if (autoRefillTimer <= 0 && (currentMode === 'bubbles' || currentMode === 'chalk')) {
+          resetToy(true);
+        }
+      }
+    }
+
+    function deformInterior(nx, ny) {
+      const rx = nx * baseR, ry = ny * baseR;
+      let wx = 0, wy = 0, ws = 0;
+      const s2 = baseR * baseR * 0.56;
+      for (let i = 0; i < NODE_COUNT; i += 2) {
+        const n = nodes[i], dx = rx - n.rx, dy = ry - n.ry;
+        const w = Math.exp(-(dx * dx + dy * dy) / s2);
+        wx += (n.x - n.rx) * w; wy += (n.y - n.ry) * w; ws += w;
+      }
+      let ox = rx + (ws > 1e-4 ? wx / ws : 0);
+      let oy = ry + (ws > 1e-4 ? wy / ws : 0);
+      for (const d of dimples) {
+        const dx = ox - d.lx, dy = oy - d.ly, dist = Math.hypot(dx, dy) + 1;
+        if (dist < d.r * 1.65) {
+          const f = Math.exp(-(dist * dist) / (d.r * d.r * 0.85)) * d.depth * 11;
+          ox += (dx / dist) * f; oy += (dy / dist) * f;
+        }
+      }
+      return { x: cx + bodyX + ox, y: cy + bodyY + oy };
+    }
+
+    // ================= Canvas Renderer =================
+    function traceMesh(oxOff = 0, oyOff = 0, scale = 1) {
+      const ox = cx + bodyX + oxOff, oy = cy + bodyY + oyOff;
+      ctx.beginPath();
+      const last = nodes[NODE_COUNT - 1], first = nodes[0];
+      ctx.moveTo(ox + ((last.x + first.x) * 0.5) * scale, oy + ((last.y + first.y) * 0.5) * scale);
+      for (let i = 0; i < NODE_COUNT; i++) {
+        const cur = nodes[i], nxt = nodes[(i + 1) % NODE_COUNT];
+        ctx.quadraticCurveTo(
+          ox + cur.x * scale, oy + cur.y * scale,
+          ox + ((cur.x + nxt.x) * 0.5) * scale, oy + ((cur.y + nxt.y) * 0.5) * scale
+        );
+      }
+      ctx.closePath();
+    }
+
+    function drawBackground() {
+      const m = MODES[currentMode];
+      const g = ctx.createRadialGradient(cx, cy - 20, 20, cx, cy, Math.max(W, H) * 0.78);
+      g.addColorStop(0, m.bg[0]);
+      g.addColorStop(1, m.bg[1]);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle glowing tabletop tray ellipse
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + baseR * 0.14, baseR * 1.38, baseR * 1.10, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = feverTime > 0 ? 'rgba(255, 212, 96, 0.35)' : 'rgba(255, 255, 255, 0.065)';
+      ctx.lineWidth = feverTime > 0 ? 2.5 : 1.5;
+      ctx.stroke();
+      ctx.restore();
+
+      // Fever golden edge aura
+      if (feverTime > 0) {
+        const fg = ctx.createRadialGradient(cx, cy, Math.min(W, H) * 0.28, cx, cy, Math.max(W, H) * 0.65);
+        fg.addColorStop(0, 'rgba(255, 190, 50, 0)');
+        fg.addColorStop(1, 'rgba(255, 130, 50, 0.22)');
+        ctx.fillStyle = fg;
+        ctx.fillRect(0, 0, W, H);
+      }
+    }
+
+    function drawSoftBodyToy() {
+      const m = MODES[currentMode], ox = cx + bodyX, oy = cy + bodyY;
+
+      // Ground contact shadow
+      ctx.save();
+      traceMesh(0, 20, 1.03);
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.68)';
+      ctx.shadowBlur = 32;
+      ctx.shadowOffsetY = 10;
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+      ctx.fill();
+      ctx.restore();
+
+      // Glossy Gooey Inner Core
+      traceMesh(0, 0, 1);
+      const cg = ctx.createRadialGradient(ox - baseR * 0.28, oy - baseR * 0.34, baseR * 0.08, ox, oy + baseR * 0.14, baseR * 1.32);
+      cg.addColorStop(0, m.core[0]);
+      cg.addColorStop(0.42, m.core[1]);
+      cg.addColorStop(0.82, m.core[2]);
+      cg.addColorStop(1, m.core[3]);
+      ctx.fillStyle = cg;
+      ctx.fill();
+
+      ctx.save();
+      ctx.clip();
+
+      // Internal gold/bubble shimmer flakes
+      for (const fl of coreFlakes) {
+        const pt = deformInterior(fl.nx, fl.ny);
+        ctx.fillStyle = currentMode === 'wax' ? 'rgba(255, 232, 145, 0.55)' : 'rgba(255, 255, 255, 0.38)';
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, fl.r * baseR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 3D Concave Finger Dimples
+      for (const d of dimples) {
+        const s = Math.max(-0.2, Math.min(1, d.depth));
+        if (Math.abs(s) < 0.02) continue;
+        const px = ox + d.lx, py = oy + d.ly, r = d.r * (0.9 + Math.abs(s) * 0.25);
+        if (s > 0) {
+          const dg = ctx.createRadialGradient(px + r * 0.14, py + r * 0.18, r * 0.08, px, py, r);
+          dg.addColorStop(0, `rgba(45, 10, 22, ${(0.32 * s).toFixed(3)})`);
+          dg.addColorStop(0.65, `rgba(70, 20, 40, ${(0.14 * s).toFixed(3)})`);
+          dg.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx.fillStyle = dg;
+          ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(px, py, r * 0.72, Math.PI * 0.16, Math.PI * 0.86);
+          ctx.strokeStyle = `rgba(255, 255, 255, ${(0.52 * s).toFixed(3)})`;
+          ctx.lineWidth = 3.2; ctx.lineCap = 'round'; ctx.stroke();
+        }
+      }
+
+      // Wet gooey core specular shine
+      const hl = deformInterior(-0.34, -0.52);
+      ctx.save(); ctx.translate(hl.x, hl.y); ctx.rotate(-0.45);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.58)';
+      ctx.beginPath(); ctx.ellipse(0, 0, baseR * 0.28, baseR * 0.10, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      if (currentMode === 'bubbles') {
+        drawBubblesLayer();
+      } else {
+        drawThick3DShell();
+      }
+
+      traceMesh(0, 0, 1);
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawThick3DShell() {
+      const m = MODES[currentMode], ox = cx + bodyX, oy = cy + bodyY;
+      if (recoatAnim < 0.999) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, W, oy - baseR * 1.2 + recoatAnim * baseR * 2.5);
+        ctx.clip();
+      }
+
+      const sg = ctx.createRadialGradient(ox - baseR * 0.30, oy - baseR * 0.36, baseR * 0.08, ox + baseR * 0.1, oy + baseR * 0.18, baseR * 1.32);
+      sg.addColorStop(0, m.shell[0]);
+      sg.addColorStop(0.55, m.shell[1]);
+      sg.addColorStop(1, m.shell[2]);
+
+      // Pass 1: 3D Extruded Crust Thickness & Cast Shadow onto the Gooey Core!
+      for (const cell of shellCells) {
+        if (cell.hp <= 0) continue;
+        const pts = cell.verts.map((v) => {
+          const p = deformInterior(v.nx, v.ny);
+          return { x: p.x + cell.joltX, y: p.y + cell.joltY };
+        });
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y + 6);
+        for (let k = 1; k < pts.length; k++) ctx.lineTo(pts[k].x, pts[k].y + 6);
+        ctx.closePath();
+        ctx.fillStyle = m.bevel;
+        ctx.fill();
+      }
+
+      // Pass 2: Top Glossy Crispy Crust Surface + Spider-Web Fractures
+      for (const cell of shellCells) {
+        if (cell.hp <= 0) continue;
+        const pts = cell.verts.map((v) => {
+          const p = deformInterior(v.nx, v.ny);
+          return { x: p.x + cell.joltX, y: p.y + cell.joltY };
+        });
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let k = 1; k < pts.length; k++) ctx.lineTo(pts[k].x, pts[k].y);
+        ctx.closePath();
+
+        ctx.save();
+        ctx.fillStyle = sg;
+        ctx.fill();
+        ctx.fillStyle = cell.shade > 0 ? `rgba(255,255,255,${cell.shade.toFixed(3)})` : `rgba(0,0,0,${(-cell.shade).toFixed(3)})`;
+        ctx.fill();
+        if (cell.flash > 0) {
+          ctx.fillStyle = `rgba(255,255,255,${(cell.flash * 0.5).toFixed(3)})`;
+          ctx.fill();
+        }
+
+        if (cell.hp === 1) {
+          ctx.lineWidth = 2.6; ctx.strokeStyle = m.bevel; ctx.stroke();
+          ctx.lineWidth = 1.2; ctx.strokeStyle = m.crackGlow; ctx.stroke();
+          for (const br of cell.cracks) {
+            const p0 = deformInterior(br[0].nx, br[0].ny);
+            const p1 = deformInterior(br[1].nx, br[1].ny);
+            const p2 = deformInterior(br[2].nx, br[2].ny);
+            ctx.beginPath();
+            ctx.moveTo(p0.x + cell.joltX, p0.y + cell.joltY);
+            ctx.lineTo(p1.x + cell.joltX, p1.y + cell.joltY);
+            ctx.lineTo(p2.x + cell.joltX, p2.y + cell.joltY);
+            ctx.lineWidth = 2.8; ctx.strokeStyle = m.bevel; ctx.lineCap = 'round'; ctx.stroke();
+            ctx.lineWidth = 1.2; ctx.strokeStyle = m.crackGlow; ctx.stroke();
+          }
+        } else {
+          ctx.lineWidth = currentMode === 'ice' ? 1.2 : 0.7;
+          ctx.strokeStyle = currentMode === 'ice' ? 'rgba(255,255,255,0.52)' : 'rgba(255,255,255,0.1)';
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Glossy top glaze highlight
+      const intact = shellCells.filter((c) => c.hp > 0).length / (shellCells.length || 1);
+      if (intact > 0.15) {
+        const sh = deformInterior(-0.32, -0.48);
+        ctx.save(); ctx.translate(sh.x, sh.y); ctx.rotate(-0.42);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+        ctx.globalAlpha = Math.min(1, intact * 1.1);
+        ctx.beginPath(); ctx.ellipse(0, 0, baseR * 0.30, baseR * 0.095, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      if (recoatAnim < 0.999) ctx.restore();
+    }
+
+    function drawBubblesLayer() {
+      for (const p of pearls) {
+        const pt = deformInterior(p.nx, p.ny), r = p.r * baseR;
+        if (p.popped) {
+          ctx.save();
+          const cg = ctx.createRadialGradient(pt.x + 2, pt.y + 2, 1, pt.x, pt.y, r * 0.94);
+          cg.addColorStop(0, 'rgba(95, 18, 58, 0.42)');
+          cg.addColorStop(0.75, 'rgba(155, 42, 102, 0.16)');
+          cg.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx.fillStyle = cg;
+          ctx.beginPath(); ctx.arc(pt.x, pt.y, r * 0.94, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(pt.x, pt.y, r * 0.72, Math.PI * 0.15, Math.PI * 0.85);
+          ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 2.2; ctx.stroke();
+          ctx.restore();
+        } else {
+          const pr = r * (recoatAnim < 1 ? Math.min(1, recoatAnim * 1.4) : 1);
+          if (pr <= 0.5) continue;
+          ctx.save();
+          ctx.fillStyle = 'rgba(55, 8, 35, 0.32)';
+          ctx.beginPath(); ctx.arc(pt.x + 2, pt.y + 4, pr, 0, Math.PI * 2); ctx.fill();
+          const pg = ctx.createRadialGradient(pt.x - pr * 0.32, pt.y - pr * 0.34, pr * 0.08, pt.x, pt.y, pr);
+          pg.addColorStop(0, p.pal[0]); pg.addColorStop(0.55, p.pal[1]); pg.addColorStop(1, p.pal[2]);
+          ctx.fillStyle = pg;
+          ctx.beginPath(); ctx.arc(pt.x, pt.y, pr, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,0.88)';
+          ctx.beginPath(); ctx.ellipse(pt.x - pr * 0.30, pt.y - pr * 0.32, pr * 0.30, pr * 0.16, -0.5, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+      }
+    }
+
+    function drawTanghulu() {
+      const ox = cx + bodyX, oy = cy + bodyY;
+      // Bamboo Skewer Stick
+      ctx.save();
+      const stickGrad = ctx.createLinearGradient(ox - 5, 0, ox + 5, 0);
+      stickGrad.addColorStop(0, '#c89d66');
+      stickGrad.addColorStop(0.5, '#f0d2a2');
+      stickGrad.addColorStop(1, '#9c7342');
+      ctx.fillStyle = stickGrad;
+      ctx.beginPath();
+      ctx.roundRect(ox - 4.5, oy - baseR * 1.48, 9, baseR * 3.15, 4);
+      ctx.fill();
+      ctx.restore();
+
+      for (const b of berries) {
+        const bx = ox + b.ox, by = oy + b.oy;
+        const rx = b.r * b.sx, ry = b.r * b.sy;
+
+        // Contact shadow
+        ctx.save();
+        ctx.fillStyle = 'rgba(0,0,0,0.45)';
+        ctx.beginPath(); ctx.ellipse(bx + 6, by + 10, rx * 0.98, ry * 0.96, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        // Juicy Ruby Strawberry Body
+        ctx.save();
+        const bg = ctx.createRadialGradient(bx - rx * 0.3, by - ry * 0.3, rx * 0.1, bx, by, rx * 1.15);
+        bg.addColorStop(0, '#ff8f9c');
+        bg.addColorStop(0.4, '#ff2e4c');
+        bg.addColorStop(0.85, '#c40f2d');
+        bg.addColorStop(1, '#7a0518');
+        ctx.fillStyle = bg;
+        ctx.beginPath(); ctx.ellipse(bx, by, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+
+        ctx.clip();
+
+        // Cute golden strawberry seeds
+        ctx.fillStyle = 'rgba(255, 224, 150, 0.78)';
+        for (const s of b.seeds) {
+          ctx.beginPath();
+          ctx.ellipse(bx + s.nx * rx, by + s.ny * ry, 2.2, 3.6, 0.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Translucent Crystal Rock-Sugar Shell Cells!
+        for (const cell of b.cells) {
+          if (cell.hp <= 0) continue;
+          const pts = cell.verts.map((v) => ({
+            x: bx + v.nx * rx + cell.joltX,
+            y: by + v.ny * ry + cell.joltY
+          }));
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, pts[0].y);
+          for (let k = 1; k < pts.length; k++) ctx.lineTo(pts[k].x, pts[k].y);
+          ctx.closePath();
+
+          ctx.fillStyle = cell.hp === 1 ? 'rgba(255, 252, 245, 0.42)' : 'rgba(255, 250, 242, 0.32)';
+          ctx.fill();
+          if (cell.flash > 0) {
+            ctx.fillStyle = `rgba(255,255,255,${(cell.flash * 0.6).toFixed(2)})`;
+            ctx.fill();
+          }
+
+          if (cell.hp === 1) {
+            ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,0.92)'; ctx.stroke();
+            for (const br of cell.cracks) {
+              ctx.beginPath();
+              ctx.moveTo(bx + br[0].nx * rx + cell.joltX, by + br[0].ny * ry + cell.joltY);
+              ctx.lineTo(bx + br[1].nx * rx + cell.joltX, by + br[1].ny * ry + cell.joltY);
+              ctx.lineTo(bx + br[2].nx * rx + cell.joltX, by + br[2].ny * ry + cell.joltY);
+              ctx.lineWidth = 1.8; ctx.strokeStyle = 'rgba(255,255,255,0.92)'; ctx.stroke();
+            }
+          } else {
+            ctx.lineWidth = 0.8; ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.stroke();
+          }
+        }
+
+        // Ultra-glossy hard-candy sugar reflection
+        ctx.fillStyle = 'rgba(255,255,255,0.72)';
+        ctx.beginPath();
+        ctx.ellipse(bx - rx * 0.32, by - ry * 0.34, rx * 0.28, ry * 0.13, -0.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function drawChalkBlock() {
+      const ox = cx + bodyX, oy = cy + bodyY;
+      // Soft dust shadow under block
+      ctx.save();
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      ctx.beginPath();
+      ctx.roundRect(ox - baseR * 0.94, oy - baseR * 0.92 + 16, baseR * 1.88, baseR * 2.02, 22);
+      ctx.fill();
+      ctx.restore();
+
+      const scale = recoatAnim < 1 ? (0.82 + recoatAnim * 0.18) : 1;
+      for (const b of chalkBlocks) {
+        if (b.hp <= 0) continue;
+        const x = ox + b.lx * scale + b.joltX;
+        const y = oy + b.ly * scale + b.joltY;
+        const w = b.w * scale, h = b.h * scale;
+
+        // 3D Block Side Thickness
+        ctx.fillStyle = '#5ebfa0';
+        ctx.fillRect(x - w * 0.5, y - h * 0.5 + 6, w, h);
+
+        // Powdery Matte Chalk Face
+        const shade = Math.round(238 + b.shade * 120);
+        ctx.fillStyle = `rgb(${Math.min(255, shade - 18)}, ${Math.min(255, shade + 12)}, ${Math.min(255, shade + 2)})`;
+        ctx.fillRect(x - w * 0.5, y - h * 0.5, w, h);
+
+        if (b.hp === 1) {
+          ctx.save();
+          ctx.strokeStyle = '#3b8c73';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(x - w * 0.38, y - h * 0.32);
+          ctx.lineTo(x + w * 0.05, y + h * 0.04);
+          ctx.lineTo(x + w * 0.36, y + h * 0.34);
+          ctx.moveTo(x + w * 0.05, y + h * 0.04);
+          ctx.lineTo(x - w * 0.25, y + h * 0.35);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+    }
+
+    function drawDebrisAndFX() {
+      // Soft powder/ice mist clouds
+      for (const sm of smokePuffs) {
+        ctx.save();
+        const g = ctx.createRadialGradient(sm.x, sm.y, 1, sm.x, sm.y, sm.r);
+        g.addColorStop(0, sm.color.replace('ALPHA', (sm.life * 0.38).toFixed(3)));
+        g.addColorStop(1, sm.color.replace('ALPHA', '0'));
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(sm.x, sm.y, sm.r, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      // Persistent Fallen & Flying Shards on Tabletop
+      for (const sh of debris) {
+        const m = MODES[sh.mode] || MODES[currentMode];
+        ctx.save();
+        ctx.translate(sh.x, sh.y);
+        ctx.rotate(sh.rot);
+        if (!sh.settled) ctx.scale(1, 0.55 + 0.45 * Math.abs(Math.cos(sh.rot * 1.5)));
+        ctx.beginPath();
+        ctx.moveTo(sh.poly[0].x, sh.poly[0].y);
+        for (let i = 1; i < sh.poly.length; i++) ctx.lineTo(sh.poly[i].x, sh.poly[i].y);
+        ctx.closePath();
+        ctx.shadowColor = 'rgba(0,0,0,0.35)';
+        ctx.shadowBlur = 8; ctx.shadowOffsetY = 4;
+        ctx.fillStyle = sh.mode === 'tanghulu' ? 'rgba(255,248,238,0.68)' : m.shell[1];
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = m.crackGlow;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Impact shockwaves
+      for (const sw of shockwaves) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, sw.life * 0.72);
+        ctx.strokeStyle = sw.color;
+        ctx.lineWidth = 2.8 * sw.life;
+        ctx.beginPath(); ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+
+      // Crisp crumbs & juicy splashes
+      for (const pt of particles) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, pt.life);
+        ctx.fillStyle = pt.color;
+        ctx.translate(pt.x, pt.y);
+        if (pt.isShard) {
+          ctx.rotate(pt.rot); const s = pt.size;
+          ctx.beginPath();
+          ctx.moveTo(-s * 0.6, -s * 0.4); ctx.lineTo(s * 0.75, -s * 0.2);
+          ctx.lineTo(s * 0.25, s * 0.7); ctx.lineTo(-s * 0.5, s * 0.3);
+          ctx.closePath(); ctx.fill();
+        } else {
+          ctx.beginPath(); ctx.arc(0, 0, pt.size * 0.55, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Punchy Floating ASMR Words
+      for (const fw of floatWords) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, fw.life * 1.4));
+        const sc = fw.scale * (0.9 + (1 - Math.min(1, fw.life)) * 0.28);
+        ctx.translate(fw.x, fw.y); ctx.scale(sc, sc);
+        ctx.font = '900 18px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = 'rgba(18, 12, 15, 0.9)';
+        ctx.strokeText(fw.text, 0, 0);
+        ctx.fillStyle = fw.gold ? '#ffe066' : MODES[currentMode].wordColor;
+        ctx.fillText(fw.text, 0, 0);
+        ctx.restore();
+      }
+    }
+
+    function render() {
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      drawBackground();
+      ctx.save();
+      ctx.translate(shakeX, shakeY);
+      if (currentMode === 'tanghulu') drawTanghulu();
+      else if (currentMode === 'chalk') drawChalkBlock();
+      else drawSoftBodyToy();
+      drawDebrisAndFX();
+      ctx.restore();
+      ctx.restore();
+    }
+
+    function resize() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      cx = W * 0.5;
+      cy = H * 0.44;
+      baseR = Math.min(W * 0.38, H * 0.235, 154);
+      floorY = H - 156;
+      if (nodes.length === 0) resetToy(false);
+      else {
+        initMesh(false);
+        if (currentMode === 'tanghulu') {
+          const r = baseR * 0.47;
+          const offs = [-0.95, 0, 0.95];
+          berries.forEach((b, i) => { b.r = r; b.oy = offs[i] * r * 1.92; });
+        }
+      }
+    }
+
+    let lastTime = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.035, Math.max(0.004, (now - lastTime) / 1000));
+      lastTime = now;
+      stepPhysics(dt);
+      render();
+      requestAnimationFrame(loop);
+    }
+
+    resize();
+    window.addEventListener('resize', resize);
+    requestAnimationFrame(loop);
+  })();
+  </script>
+</body>
+</html>
