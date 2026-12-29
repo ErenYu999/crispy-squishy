@@ -473,128 +473,17 @@
       } catch (_) {}
     }
 
-    // ================= Zero-Noise Clean Crisp & Popping ASMR Audio Engine =================
-    // Completely redesigned WITHOUT harsh static white-noise or tanh distortion!
-    // Uses pure resonant modal shell impulses (ceramic/eggshell/chocolate/pastry snaps)
-    // and clean round elastic bubble pops ("咔哒!", "咔嚓!", "啵!", "啵咕!").
+    // ================= Real-World Granular Foley ASMR Audio Engine =================
+    // Physically-modeled per-food acoustics using Web Audio C++ BiquadFilterNodes +
+    // sparse razor-short micro-fracture impulses (0.4ms–1.8ms with real silent micro-gaps).
+    // ZERO sine-wave "beeps" on crispy foods, ZERO continuous static radio noise!
     let soundEnabled = true;
     let audioCtx = null;
     let masterOut = null;
+    let rawImpulseBuf = null;
     let keepAliveAudio = null;
     let keepAliveActive = false;
     let keepAliveTimer = null;
-
-    const SR = 24000;
-
-    function normalizeClean(arr, peak = 0.88) {
-      let mx = 0;
-      for (let i = 0; i < arr.length; i++) {
-        const a = Math.abs(arr[i]);
-        if (a > mx) mx = a;
-      }
-      if (mx > 1e-5) {
-        const g = peak / mx;
-        for (let i = 0; i < arr.length; i++) arr[i] *= g;
-      }
-      return arr;
-    }
-
-    // Helper: add a clean, razor-short resonant modal tap/snap (ZERO static!)
-    function addModalSnap(out, startSec, freqs, decayRate, amp) {
-      const st = Math.floor(startSec * SR);
-      const dur = Math.floor(SR * 0.045);
-      for (let i = 0; i < dur && st + i < out.length; i++) {
-        const t = i / SR;
-        // Ultra-fast 0.8ms attack so it snaps cleanly without muddy thud
-        const att = t < 0.0008 ? t / 0.0008 : 1;
-        const env = att * Math.exp(-t * decayRate);
-        let s = 0;
-        for (let fIdx = 0; fIdx < freqs.length; fIdx++) {
-          const f = freqs[fIdx];
-          // Slight pitch drop on the first 4ms gives realistic physical fracture "crack"
-          const fInst = f * (1 + 0.14 * Math.exp(-t * 360));
-          const w = fIdx === 0 ? 0.55 : fIdx === 1 ? 0.35 : 0.22;
-          s += Math.sin(2 * Math.PI * fInst * t) * w;
-        }
-        // Tiny 1.5ms crisp micro-impulse click right at t=0 (NOT sustained noise!)
-        const microClick = t < 0.0018 ? (Math.random() * 2 - 1) * (1 - t / 0.0018) * 0.25 : 0;
-        out[st + i] += (s + microClick) * env * amp;
-      }
-    }
-
-    // Helper: add a clean, round, super-juicy popping bubble ("啵!")
-    function addBubblePop(out, startSec, fStart, fEnd, durSec, amp) {
-      const st = Math.floor(startSec * SR);
-      const len = Math.floor(SR * durSec);
-      let phase = 0;
-      for (let i = 0; i < len && st + i < out.length; i++) {
-        const t = i / SR;
-        const p = t / durSec;
-        const freq = fStart + (fEnd - fStart) * (1 - Math.exp(-p * 5.2));
-        phase += (2 * Math.PI * freq) / SR;
-        const env = Math.sin(Math.min(1, p * 7) * Math.PI * 0.5) * Math.exp(-p * 4.4);
-        out[st + i] += (Math.sin(phase) * 0.85 + Math.sin(phase * 2) * 0.15) * env * amp;
-      }
-    }
-
-    function synthCleanSFX(kind) {
-      if (kind === 'eggshell_crack') {
-        // Crisp ceramic/eggshell tap-crack ("咔哒!")
-        const out = new Float32Array(Math.floor(SR * 0.095));
-        addModalSnap(out, 0.000, [1180, 2580, 4120], 195, 1.0);
-        addModalSnap(out, 0.017, [1490, 3150, 4820], 225, 0.72);
-        return normalizeClean(out, 0.88);
-      }
-      if (kind === 'eggshell_pop') {
-        // Eggshell snaps open + glossy yolk pop ("咔哒-啵!")
-        const out = new Float32Array(Math.floor(SR * 0.16));
-        addModalSnap(out, 0.000, [1120, 2450, 3980], 180, 1.0);
-        addModalSnap(out, 0.014, [1580, 3320, 5100], 210, 0.85);
-        addBubblePop(out, 0.022, 210, 620, 0.055, 0.92);
-        addBubblePop(out, 0.058, 420, 880, 0.036, 0.45);
-        return normalizeClean(out, 0.90);
-      }
-      if (kind === 'berry_burst') {
-        // Thin crisp berry skin snap + BIG juicy burst pop ("咔-啵咕!")
-        const out = new Float32Array(Math.floor(SR * 0.17));
-        addModalSnap(out, 0.000, [1480, 2920, 4400], 230, 0.75);
-        addBubblePop(out, 0.008, 175, 740, 0.052, 1.0);
-        addBubblePop(out, 0.044, 480, 1180, 0.042, 0.65);
-        return normalizeClean(out, 0.90);
-      }
-      if (kind === 'pastry_crisp') {
-        // Flaky crispy egg-tart / pineapple-bun crust ("咔滋咔哒!") — 5 clean tiny woody snaps
-        const out = new Float32Array(Math.floor(SR * 0.15));
-        addModalSnap(out, 0.000, [960, 1980, 3240], 220, 0.95);
-        addModalSnap(out, 0.013, [1280, 2450, 3850], 240, 0.80);
-        addModalSnap(out, 0.027, [1100, 2220, 3600], 235, 0.72);
-        addModalSnap(out, 0.044, [1520, 2860, 4350], 250, 0.60);
-        addModalSnap(out, 0.062, [1360, 2600, 4100], 260, 0.46);
-        return normalizeClean(out, 0.88);
-      }
-      if (kind === 'choco_snap') {
-        // Thick chocolate-wax crisp break ("咔嚓! 嘎嘣!")
-        const out = new Float32Array(Math.floor(SR * 0.14));
-        addModalSnap(out, 0.000, [680, 1650, 3180], 165, 1.0);
-        addModalSnap(out, 0.018, [880, 2120, 3920], 195, 0.86);
-        addModalSnap(out, 0.038, [1220, 2680, 4400], 220, 0.55);
-        // Clean woody punch
-        addBubblePop(out, 0.000, 320, 130, 0.026, 0.55);
-        return normalizeClean(out, 0.90);
-      }
-      if (kind === 'juicy_squish') {
-        // Super clean, cute, bouncy gooey filling squish ("啵叽!") — ZERO static!
-        const out = new Float32Array(Math.floor(SR * 0.14));
-        addBubblePop(out, 0.000, 260, 135, 0.048, 0.85);
-        addBubblePop(out, 0.032, 160, 460, 0.058, 0.95);
-        return normalizeClean(out, 0.84);
-      }
-      // Fresh clay reset chime ("叮~")
-      const out = new Float32Array(Math.floor(SR * 0.22));
-      addBubblePop(out, 0.000, 392, 587, 0.07, 0.75);
-      addBubblePop(out, 0.055, 587, 880, 0.09, 0.85);
-      return normalizeClean(out, 0.78);
-    }
 
     function buildSilentLoopWav() {
       const len = 4000;
@@ -615,11 +504,6 @@
       return el;
     }
     keepAliveAudio = buildSilentLoopWav();
-
-    const SFX_KEYS = ['eggshell_crack', 'eggshell_pop', 'berry_burst', 'pastry_crisp', 'choco_snap', 'juicy_squish', 'reset'];
-    const PCM_BANK = {};
-    const WA_BANK = {};
-    for (const k of SFX_KEYS) PCM_BANK[k] = synthCleanSFX(k);
 
     function pokeKeepAlive() {
       if (!soundEnabled) return;
@@ -645,25 +529,26 @@
       if (!AC) return null;
       if (!audioCtx) {
         audioCtx = new AC();
-        // Clean gentle mastering limiter (ZERO harsh distortion)
+        // Transparent mastering bus: crisp clarity, loud on iPhone speakers, zero clipping
         const comp = audioCtx.createDynamicsCompressor();
-        comp.threshold.value = -8;
-        comp.knee.value = 14;
-        comp.ratio.value = 4;
-        comp.attack.value = 0.002;
-        comp.release.value = 0.08;
+        comp.threshold.value = -10;
+        comp.knee.value = 12;
+        comp.ratio.value = 5;
+        comp.attack.value = 0.001;
+        comp.release.value = 0.06;
 
         const gain = audioCtx.createGain();
-        gain.gain.value = 1.45;
+        gain.gain.value = 1.95;
         gain.connect(comp);
         comp.connect(audioCtx.destination);
         masterOut = gain;
 
-        for (const k of SFX_KEYS) {
-          const pcm = PCM_BANK[k];
-          const ab = audioCtx.createBuffer(1, pcm.length, SR);
-          ab.getChannelData(0).set(pcm);
-          WA_BANK[k] = ab;
+        // Pre-build a 2-second broadband noise pool for slicing 0.4ms–2ms micro-fractures
+        const sr = audioCtx.sampleRate;
+        rawImpulseBuf = audioCtx.createBuffer(1, sr * 2, sr);
+        const d = rawImpulseBuf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) {
+          d[i] = Math.random() * 2 - 1;
         }
       }
       if (audioCtx.state !== 'running') {
@@ -677,37 +562,304 @@
       return audioCtx;
     }
 
-    const PENTA = [1, 1.06, 1.125, 1.25, 1.33, 1.5, 1.66, 1.8];
-    function playSfx(key, pitch = 1.0, vol = 1.0) {
+    // Core Foley Primitive 1: Single razor-short physical micro-fracture grain ("咔"/"滋"/"啪")
+    function fireCrackGrain(ac, when, durSec, bpFreq, bpQ, hpFreq, amp) {
+      const src = ac.createBufferSource();
+      src.buffer = rawImpulseBuf;
+
+      const bp = ac.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(bpFreq, when);
+      bp.Q.setValueAtTime(bpQ, when);
+
+      const hp = ac.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.setValueAtTime(hpFreq, when);
+
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.0001, when);
+      g.gain.linearRampToValueAtTime(amp, when + Math.min(0.0004, durSec * 0.2));
+      g.gain.exponentialRampToValueAtTime(0.0001, when + durSec);
+
+      src.connect(bp);
+      bp.connect(hp);
+      hp.connect(g);
+      g.connect(masterOut);
+
+      const offset = Math.random() * 1.6;
+      src.start(when, offset, durSec + 0.004);
+    }
+
+    // Core Foley Primitive 2: Short dry body knock / hollow shell tap (no lingering beep!)
+    function fireShellThock(ac, when, fStart, fEnd, durSec, amp, bpQ = 2.5) {
+      const src = ac.createBufferSource();
+      src.buffer = rawImpulseBuf;
+      const bp = ac.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(fStart, when);
+      bp.frequency.exponentialRampToValueAtTime(Math.max(80, fEnd), when + durSec);
+      bp.Q.setValueAtTime(bpQ, when);
+
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.0001, when);
+      g.gain.linearRampToValueAtTime(amp, when + 0.0006);
+      g.gain.exponentialRampToValueAtTime(0.0001, when + durSec);
+
+      src.connect(bp);
+      bp.connect(g);
+      g.connect(masterOut);
+      src.start(when, Math.random() * 1.5, durSec + 0.005);
+    }
+
+    // Core Foley Primitive 3: Tiny wet liquid droplet micro-plop (used ONLY for juicy fruit/yolk!)
+    function fireWetDroplet(ac, when, fStart, fEnd, durSec, amp) {
+      const osc = ac.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(fStart, when);
+      osc.frequency.exponentialRampToValueAtTime(fEnd, when + durSec);
+
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.0001, when);
+      g.gain.linearRampToValueAtTime(amp, when + 0.002);
+      g.gain.exponentialRampToValueAtTime(0.0001, when + durSec);
+
+      osc.connect(g);
+      g.connect(masterOut);
+      osc.start(when);
+      osc.stop(when + durSec + 0.004);
+    }
+
+    // Subtle real cellophane bag crinkle when 🛍️ 袋装 is enabled
+    function layerBagCrinkle(ac, now, intensity = 1.0) {
+      if (!bagEnabled) return;
+      const ticks = 3 + Math.floor(Math.random() * 3);
+      let cursor = 0.004;
+      for (let i = 0; i < ticks; i++) {
+        fireCrackGrain(ac, now + cursor, 0.0012 + Math.random() * 0.0012, 5800 + Math.random() * 3600, 2.4, 3800, 0.16 * intensity);
+        cursor += 0.008 + Math.random() * 0.018;
+      }
+    }
+
+    // Per-Food Real-World Foley Synthesizer (stage: 'crack' | 'break' | 'core' | 'reset')
+    function playFoodFoley(toyKey, stage = 'break', intensity = 1.0) {
       if (!soundEnabled) return;
       const ac = ensureAudio();
-      const buf = WA_BANK[key];
-      if (!ac || !buf || !masterOut) return;
-      try {
-        const src = ac.createBufferSource();
-        src.buffer = buf;
-        src.playbackRate.value = Math.max(0.75, Math.min(1.85, pitch));
-        const g = ac.createGain();
-        g.gain.value = vol;
-        src.connect(g);
-        g.connect(masterOut);
-        src.start(0);
-      } catch (_) {}
+      if (!ac || !rawImpulseBuf || !masterOut) return;
+      const now = ac.currentTime;
+
+      if (stage === 'reset') {
+        // Gentle soft placement pat on wooden desk + crisp light rustle
+        fireShellThock(ac, now, 320, 140, 0.045, 0.45, 1.4);
+        fireCrackGrain(ac, now + 0.012, 0.004, 2400, 1.5, 900, 0.22);
+        layerBagCrinkle(ac, now, 0.8);
+        return;
+      }
+
+      // ---- 1. 焦糖酥皮蛋挞: 真实千层酥皮「咔嚓咔嚓咔滋」干脆掉渣！ ----
+      if (toyKey === 'egg_tart') {
+        if (stage === 'crack') {
+          // Crisp light flaky crust press: 12 dry paper-thin pastry snaps
+          fireShellThock(ac, now, 820, 420, 0.016, 0.42, 1.8);
+          let t = 0;
+          for (let i = 0; i < 13; i++) {
+            const dur = 0.0014 + Math.random() * 0.0022;
+            const freq = 2400 + Math.random() * 3800;
+            const amp = (0.48 + Math.random() * 0.38) * Math.pow(0.93, i) * intensity;
+            fireCrackGrain(ac, now + t, dur, freq, 1.45, 1050, amp);
+            t += 0.0028 + Math.random() * 0.0085;
+          }
+        } else if (stage === 'break') {
+          // FULL CRISPY PUFF PASTRY CRUNCH: 2 cascading waves of 28 flaky butter-crust snaps ("咔嚓—咔嚓咔滋!")
+          fireShellThock(ac, now, 760, 340, 0.022, 0.62, 1.6);
+          fireShellThock(ac, now + 0.052, 920, 460, 0.018, 0.50, 1.8);
+          let t = 0;
+          for (let i = 0; i < 28; i++) {
+            const wave2 = i >= 14;
+            const dur = 0.0012 + Math.random() * 0.0026;
+            const freq = (wave2 ? 2700 : 2100) + Math.random() * 4200;
+            const burstEnv = wave2 ? Math.pow(0.91, i - 14) * 0.88 : Math.pow(0.94, i);
+            const amp = (0.55 + Math.random() * 0.42) * burstEnv * intensity;
+            fireCrackGrain(ac, now + t, dur, freq, 1.35 + Math.random() * 0.6, 950, amp);
+            t += (i === 13 ? 0.016 : 0.0022 + Math.random() * 0.0078);
+          }
+        } else {
+          // Soft warm silky egg custard press (no cartoon boing, gentle creamy squish)
+          fireShellThock(ac, now, 420, 190, 0.055, 0.48, 1.5);
+          fireShellThock(ac, now + 0.024, 620, 280, 0.045, 0.36, 2.0);
+          fireWetDroplet(ac, now + 0.018, 340, 560, 0.022, 0.16);
+        }
+        layerBagCrinkle(ac, now, 0.9);
+        return;
+      }
+
+      // ---- 2. 酥脆菠萝包: 厚实黄油饼干酥皮「嘎吱咔嚓」+ 蓬松面包气感！ ----
+      if (toyKey === 'pineapple') {
+        if (stage === 'crack') {
+          fireShellThock(ac, now, 680, 290, 0.024, 0.58, 1.8);
+          let t = 0;
+          for (let i = 0; i < 9; i++) {
+            const dur = 0.0022 + Math.random() * 0.0032;
+            const freq = 1350 + Math.random() * 2400;
+            fireCrackGrain(ac, now + t, dur, freq, 1.65, 620, (0.55 + Math.random() * 0.35) * Math.pow(0.92, i) * intensity);
+            t += 0.004 + Math.random() * 0.011;
+          }
+        } else if (stage === 'break') {
+          // Thick chunky cookie crust crunch ("嘎吱—咔嚓咔嚓!") + warm bread puff
+          fireShellThock(ac, now, 640, 240, 0.028, 0.72, 1.7);
+          fireShellThock(ac, now + 0.048, 780, 320, 0.024, 0.58, 1.8);
+          let t = 0;
+          for (let i = 0; i < 20; i++) {
+            const dur = 0.0020 + Math.random() * 0.0035;
+            const freq = 1250 + Math.random() * 2900;
+            fireCrackGrain(ac, now + t, dur, freq, 1.55, 580, (0.58 + Math.random() * 0.38) * Math.pow(0.93, i) * intensity);
+            t += 0.0035 + Math.random() * 0.0095;
+          }
+          // Subtle airy fluffy bread cushion exhale
+          fireShellThock(ac, now + 0.065, 520, 260, 0.075, 0.25, 1.0);
+        } else {
+          // Fluffy soft bread-sponge press
+          fireShellThock(ac, now, 480, 220, 0.075, 0.42, 1.1);
+          fireCrackGrain(ac, now + 0.012, 0.003, 1800, 1.2, 700, 0.16);
+        }
+        layerBagCrinkle(ac, now, 0.9);
+        return;
+      }
+
+      // ---- 3. 流油咸鸭蛋: 真实硬蛋壳「咔哒」脆裂 + 细脆蛋壳剥落 + 沙油蛋黄！ ----
+      if (toyKey === 'salted_egg') {
+        if (stage === 'crack') {
+          // Crisp hollow calcium eggshell knock-crack ("咔哒!")
+          fireShellThock(ac, now, 2150, 1450, 0.011, 0.85 * intensity, 4.5);
+          fireCrackGrain(ac, now, 0.0016, 4400, 2.8, 1800, 0.72 * intensity);
+          // Secondary crisp hairline split 13ms later
+          fireShellThock(ac, now + 0.013, 2850, 1900, 0.009, 0.62 * intensity, 4.2);
+          fireCrackGrain(ac, now + 0.014, 0.0014, 5600, 2.6, 2200, 0.55 * intensity);
+        } else if (stage === 'break') {
+          // Eggshell splintering off ("咔-咔-嚓!") + rich oily yolk smear
+          let t = 0;
+          for (let i = 0; i < 8; i++) {
+            const f = 2200 + Math.random() * 4400;
+            fireShellThock(ac, now + t, f, f * 0.72, 0.009, (0.62 + Math.random() * 0.3) * Math.pow(0.9, i) * intensity, 3.8);
+            fireCrackGrain(ac, now + t, 0.0012 + Math.random() * 0.0014, f + 900, 2.4, 1600, 0.68 * Math.pow(0.9, i) * intensity);
+            t += 0.007 + Math.random() * 0.014;
+          }
+          // Thick oily yolk cushion underneath
+          fireShellThock(ac, now + 0.032, 360, 160, 0.055, 0.45, 1.6);
+        } else {
+          // Thick creamy runny salted-egg yolk press
+          fireShellThock(ac, now, 340, 150, 0.065, 0.55, 1.7);
+          fireShellThock(ac, now + 0.025, 580, 240, 0.042, 0.38, 2.2);
+          fireWetDroplet(ac, now + 0.022, 260, 440, 0.026, 0.22);
+        }
+        layerBagCrinkle(ac, now, 0.9);
+        return;
+      }
+
+      // ---- 4. 脆皮巧克力甜甜圈: 梦龙式厚巧克力脆壳「啪嚓! 咔嚓!」干脆折断！ ----
+      if (toyKey === 'donut') {
+        if (stage === 'crack') {
+          // Single decisive thick tempered chocolate snap ("啪!")
+          fireShellThock(ac, now, 640, 240, 0.018, 0.85 * intensity, 2.6);
+          fireCrackGrain(ac, now, 0.0022, 2350, 2.0, 900, 0.88 * intensity);
+          fireCrackGrain(ac, now + 0.002, 0.0015, 4800, 1.8, 1800, 0.65 * intensity);
+        } else if (stage === 'break') {
+          // Bold multi-chunk chocolate bar snap ("啪嚓—咔—嚓!") + tiny sprinkle clicks
+          const gaps = [0, 0.019, 0.042, 0.072, 0.102];
+          for (let i = 0; i < gaps.length; i++) {
+            const w = now + gaps[i];
+            const dec = Math.pow(0.84, i) * intensity;
+            fireShellThock(ac, w, 580 + i * 90, 210, 0.019, 0.82 * dec, 2.5);
+            fireCrackGrain(ac, w, 0.0020 + Math.random() * 0.0018, 2100 + Math.random() * 2200, 1.9, 850, 0.92 * dec);
+            fireCrackGrain(ac, w + 0.003, 0.0012, 5200 + Math.random() * 2000, 2.2, 2400, 0.52 * dec);
+          }
+        } else {
+          // Soft fluffy cream-filled donut dough squish
+          fireShellThock(ac, now, 440, 195, 0.062, 0.48, 1.3);
+          fireWetDroplet(ac, now + 0.018, 280, 480, 0.024, 0.18);
+        }
+        layerBagCrinkle(ac, now, 0.9);
+        return;
+      }
+
+      // ---- 5. 爆浆大蓝莓: 紧绷果皮「啪」撑破 + 多汁莓肉「噗滋」爆浆！ ----
+      if (toyKey === 'blueberry') {
+        if (stage === 'crack') {
+          // Taut berry skin pop ("啪!")
+          fireShellThock(ac, now, 1350, 480, 0.014, 0.78 * intensity, 2.8);
+          fireCrackGrain(ac, now, 0.0018, 2400, 1.9, 900, 0.55 * intensity);
+          fireWetDroplet(ac, now + 0.006, 260, 640, 0.024, 0.36 * intensity);
+        } else if (stage === 'break') {
+          // REAL JUICY BERRY BURST ("啪—噗滋!") — skin rupture + juicy pulp splatter!
+          fireShellThock(ac, now, 1480, 420, 0.016, 0.85 * intensity, 2.5);
+          fireCrackGrain(ac, now, 0.0020, 2600, 1.8, 900, 0.62 * intensity);
+          // Juicy pulp squelch burst
+          fireShellThock(ac, now + 0.010, 740, 210, 0.068, 0.68 * intensity, 1.8);
+          fireWetDroplet(ac, now + 0.008, 210, 680, 0.032, 0.42 * intensity);
+          // Scattering wet berry juice droplets
+          let dt = 0.018;
+          for (let i = 0; i < 6; i++) {
+            const f0 = 650 + Math.random() * 1400;
+            fireWetDroplet(ac, now + dt, f0, f0 * (1.45 + Math.random() * 0.4), 0.014 + Math.random() * 0.012, (0.22 + Math.random() * 0.14) * intensity);
+            fireCrackGrain(ac, now + dt, 0.0015, 2200 + Math.random() * 2200, 2.2, 1100, 0.28 * intensity);
+            dt += 0.011 + Math.random() * 0.016;
+          }
+        } else {
+          // Wet juicy blueberry jam squish ("噗滋!")
+          fireShellThock(ac, now, 620, 210, 0.065, 0.62, 1.8);
+          fireWetDroplet(ac, now + 0.010, 240, 560, 0.028, 0.34);
+          fireWetDroplet(ac, now + 0.034, 520, 980, 0.018, 0.22);
+        }
+        layerBagCrinkle(ac, now, 0.75);
+        return;
+      }
+
+      // ---- 6. 爆浆水蜜桃: 脆甜鲜桃「咔嚓」脆肉断裂 + 清甜爆汁！ ----
+      if (toyKey === 'peach') {
+        if (stage === 'crack') {
+          // Crisp fresh fruit flesh snap ("咔!")
+          fireShellThock(ac, now, 980, 420, 0.018, 0.65 * intensity, 2.0);
+          let t = 0;
+          for (let i = 0; i < 7; i++) {
+            fireCrackGrain(ac, now + t, 0.0018 + Math.random() * 0.0018, 1750 + Math.random() * 2800, 1.6, 750, 0.58 * Math.pow(0.9, i) * intensity);
+            t += 0.004 + Math.random() * 0.009;
+          }
+        } else if (stage === 'break') {
+          // Crisp juicy peach bite-crack ("咔嚓—噗滋!")
+          fireShellThock(ac, now, 920, 340, 0.024, 0.72 * intensity, 1.8);
+          let t = 0;
+          for (let i = 0; i < 12; i++) {
+            fireCrackGrain(ac, now + t, 0.0016 + Math.random() * 0.0022, 1600 + Math.random() * 3200, 1.5, 700, 0.66 * Math.pow(0.92, i) * intensity);
+            t += 0.0038 + Math.random() * 0.0085;
+          }
+          // Sweet refreshing peach juice splatter
+          for (let i = 0; i < 5; i++) {
+            const w = now + 0.018 + i * 0.016 + Math.random() * 0.008;
+            const f0 = 780 + Math.random() * 1200;
+            fireWetDroplet(ac, w, f0, f0 * 1.55, 0.016, 0.24 * intensity);
+          }
+        } else {
+          // Juicy honey peach nectar squish
+          fireShellThock(ac, now, 540, 200, 0.062, 0.55, 1.6);
+          fireWetDroplet(ac, now + 0.012, 300, 680, 0.026, 0.30);
+          fireWetDroplet(ac, now + 0.036, 680, 1180, 0.016, 0.20);
+        }
+        layerBagCrinkle(ac, now, 0.75);
+      }
     }
 
     // ================= 6 Handcrafted Clay & Pastry Squishies =================
     const TOYS = {
       salted_egg: {
         name: '流油咸鸭蛋',
-        sub: '轻点敲裂蛋壳 · 揉捏爆出流油蛋黄',
+        sub: '清脆敲裂硬蛋壳 · 揉捏爆出流油蛋黄',
         src: 'assets/salted_egg.webp',
-        crackSfx: 'eggshell_crack',
-        popSfx: 'eggshell_pop',
-        words: ['咔哒!', '壳裂了!', '流油啦!', '啵!'],
+        crumbStyle: 'shard',
+        words: ['咔哒!', '蛋壳裂了!', '咔咔!', '流油啦!'],
+        coreWord: '沙油芯!',
         wordColor: '#e86a17',
-        // Vibrant glossy runny salted egg yolk core!
         coreBase: ['#fff4b8', '#ffad26', '#f26b10', '#c44505'],
         coreSwirl: 'rgba(255, 224, 120, 0.65)',
+        crumbColors: ['#c8ddd2', '#a8c4b6', '#e6f2eb'],
         dropletColors: ['#ff9c1a', '#ff6e0a', '#ffd966'],
         crackDark: 'rgba(42, 62, 54, 0.78)',
         crackRim: 'rgba(245, 255, 248, 0.75)',
@@ -715,15 +867,15 @@
       },
       blueberry: {
         name: '爆浆大蓝莓',
-        sub: '捏破磨砂果皮 · 爆出嫩绿果肉与莓酱',
+        sub: '啪一声捏破果皮 · 爆出多汁嫩绿果肉',
         src: 'assets/blueberry.webp',
-        crackSfx: 'eggshell_crack',
-        popSfx: 'berry_burst',
-        words: ['咔啵!', '爆浆了!', '啵咕!', '超解压!'],
+        crumbStyle: 'juicy',
+        words: ['啪!', '噗滋!', '爆浆了!', '好多汁!'],
+        coreWord: '噗滋!',
         wordColor: '#5664c9',
-        // Authentic pale-green blueberry pulp + deep berry jam (just like photo-3!)
         coreBase: ['#f4fce3', '#d4ed9c', '#98c76b', '#5d53a8'],
         coreSwirl: 'rgba(116, 86, 196, 0.52)',
+        crumbColors: ['#5c729c', '#b9e07e', '#7b68d6'],
         dropletColors: ['#b9e07e', '#7b68d6', '#e9f7c8'],
         crackDark: 'rgba(28, 36, 68, 0.80)',
         crackRim: 'rgba(215, 228, 255, 0.70)',
@@ -731,15 +883,15 @@
       },
       egg_tart: {
         name: '焦糖酥皮蛋挞',
-        sub: '戳碎焦糖挞皮 · 感受滑嫩爆浆蛋奶芯',
+        sub: '捏碎千层酥皮咔嚓掉渣 · 爆出嫩滑蛋奶芯',
         src: 'assets/egg_tart.webp',
-        crackSfx: 'pastry_crisp',
-        popSfx: 'pastry_crisp',
-        words: ['咔滋!', '酥脆!', '爆奶芯!', '香迷糊!'],
-        wordColor: '#d97706',
-        // Warm silky egg custard + caramel glaze
+        crumbStyle: 'flaky',
+        words: ['咔嚓!', '酥掉渣!', '咔滋咔嚓!', '超酥脆!'],
+        coreWord: '嫩蛋芯!',
+        wordColor: '#c96a08',
         coreBase: ['#fffce8', '#ffe57a', '#f7b731', '#c76d0e'],
         coreSwirl: 'rgba(196, 98, 12, 0.35)',
+        crumbColors: ['#e8b668', '#c98838', '#f5d494', '#a6621c'],
         dropletColors: ['#ffe066', '#f59e0b', '#fff7d6'],
         crackDark: 'rgba(92, 46, 12, 0.78)',
         crackRim: 'rgba(255, 244, 210, 0.72)',
@@ -747,15 +899,15 @@
       },
       donut: {
         name: '脆皮巧克力甜甜圈',
-        sub: '掰碎厚厚巧克力蜡壳 · 露出奶油夹心',
+        sub: '啪嚓掰断厚巧克力脆壳 · 露出奶油夹心',
         src: 'assets/donut.webp',
-        crackSfx: 'choco_snap',
-        popSfx: 'choco_snap',
-        words: ['咔嚓!', '嘎嘣脆!', '爆奶油!', '爽!'],
-        wordColor: '#9c4221',
-        // Soft fluffy vanilla-strawberry cream core
+        crumbStyle: 'shard',
+        words: ['啪嚓!', '咔嚓!', '厚脆皮!', '嘎嘣脆!'],
+        coreWord: '软奶油!',
+        wordColor: '#8c3a1c',
         coreBase: ['#ffffff', '#ffe6ef', '#ffb3cc', '#e87ca0'],
         coreSwirl: 'rgba(255, 245, 230, 0.72)',
+        crumbColors: ['#4a2212', '#6b351e', '#ff9ec2', '#fde68a', '#93c5fd'],
         dropletColors: ['#fff0f5', '#ff9ec2', '#fde68a'],
         crackDark: 'rgba(34, 14, 6, 0.85)',
         crackRim: 'rgba(255, 228, 208, 0.65)',
@@ -763,15 +915,15 @@
       },
       pineapple: {
         name: '酥脆菠萝包',
-        sub: '捏碎金黄酥皮 · 挤出冰火黄油奶芯',
+        sub: '嘎吱捏碎金黄酥皮 · 挤出黄油奶芯',
         src: 'assets/pineapple.webp',
-        crackSfx: 'pastry_crisp',
-        popSfx: 'pastry_crisp',
-        words: ['咔滋!', '掉渣了!', '黄油芯!', '超酥!'],
-        wordColor: '#c26911',
-        // Rich creamy butter-milk bread filling
+        crumbStyle: 'flaky',
+        words: ['嘎吱!', '咔嚓!', '酥皮渣!', '超香酥!'],
+        coreWord: '软面包!',
+        wordColor: '#b86210',
         coreBase: ['#fffef5', '#fff0b3', '#fad269', '#d6992b'],
         coreSwirl: 'rgba(255, 255, 240, 0.75)',
+        crumbColors: ['#e0a143', '#c27c23', '#f2ca7e', '#9c5a14'],
         dropletColors: ['#fff3c4', '#fcd34d', '#ffffff'],
         crackDark: 'rgba(104, 54, 14, 0.76)',
         crackRim: 'rgba(255, 245, 214, 0.72)',
@@ -779,15 +931,15 @@
       },
       peach: {
         name: '爆浆水蜜桃',
-        sub: '捏破粉嫩雾面桃皮 · 爆出多汁桃桃果冻',
+        sub: '咔嚓捏裂脆甜桃皮 · 爆出清甜桃桃汁',
         src: 'assets/peach.webp',
-        crackSfx: 'eggshell_crack',
-        popSfx: 'berry_burst',
-        words: ['咔啵!', '爆汁了!', '甜甜哒!', '啵!'],
+        crumbStyle: 'juicy',
+        words: ['咔嚓!', '爆汁了!', '清甜!', '噗滋!'],
+        coreWord: '桃桃汁!',
         wordColor: '#e05375',
-        // Translucent rosy honey-peach nectar & jelly
         coreBase: ['#fff5f7', '#ffc2d1', '#ff7597', '#e03e66'],
         coreSwirl: 'rgba(255, 232, 238, 0.72)',
+        crumbColors: ['#ff9bb3', '#ff5c84', '#ffe4ec'],
         dropletColors: ['#ff9bb3', '#ff5c84', '#ffe4ec'],
         crackDark: 'rgba(130, 48, 66, 0.68)',
         crackRim: 'rgba(255, 248, 250, 0.80)',
@@ -986,7 +1138,7 @@
       updateComposite();
       updateHUD();
       if (playAudio) {
-        playSfx('reset', 1.0, 0.85);
+        playFoodFoley(toyKey, 'reset', 0.9);
         triggerHaptic(28);
       }
     }
@@ -1163,16 +1315,21 @@
       updateComposite();
     }
 
-    function spawnJuiceDroplets(x, y, count = 7) {
-      const pal = TOYS[currentToy].dropletColors;
+    function spawnFoodParticles(x, y, count = 7, isCore = false) {
+      const t = TOYS[currentToy];
+      const useFlake = !isCore && (t.crumbStyle === 'flaky' || t.crumbStyle === 'shard');
+      const pal = useFlake ? t.crumbColors : t.dropletColors;
       for (let i = 0; i < count; i++) {
         const a = Math.random() * Math.PI * 2;
-        const sp = 1.6 + Math.random() * 3.6;
+        const sp = (useFlake ? 2.0 : 1.6) + Math.random() * 4.0;
         droplets.push({
           x, y,
           vx: Math.cos(a) * sp,
-          vy: Math.sin(a) * sp - 1.8,
-          r: 3 + Math.random() * 4.8,
+          vy: Math.sin(a) * sp - (useFlake ? 2.4 : 1.8),
+          r: useFlake ? (2.6 + Math.random() * 4.4) : (3 + Math.random() * 4.8),
+          rot: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 0.35,
+          isFlake: useFlake,
           color: pal[i % pal.length],
           life: 1
         });
@@ -1234,10 +1391,8 @@
       if (dimples.length > 6) dimples.shift();
       rattleBagBeads(1.0);
 
-      const pitch = PENTA[combo % PENTA.length] * (0.95 + Math.random() * 0.1);
-
       if (state === 2 && !forcePeel) {
-        // STAGE 1: Crisp hairline clay crack!
+        // STAGE 1: Crisp hairline fracture!
         const step = SPRITE_SIZE / GRID_N;
         const cgx = Math.floor(u / step), cgy = Math.floor(v / step);
         for (let dy = -2; dy <= 2; dy++) {
@@ -1252,35 +1407,34 @@
         }
         drawHairlineCrackOnShell(u, v);
         updateComposite();
-        shakeMag = Math.max(shakeMag, 3.0);
-        spawnJuiceDroplets(x, y, 4);
-        playSfx(t.crackSfx, pitch, 0.92);
+        shakeMag = Math.max(shakeMag, 3.2);
+        spawnFoodParticles(x, y, t.crumbStyle === 'flaky' ? 9 : 5, false);
+        playFoodFoley(currentToy, 'crack', 0.95);
         triggerHaptic(20);
         bumpFeedback(x, y);
       } else if (state >= 1) {
-        // STAGE 2: Crisp clay chip breaks off -> exposes glossy bursting filling!
+        // STAGE 2: Real textured crust breaks off -> exposes filling!
         const chipR = 34 + Math.random() * 14;
         peelRealClayChip(u, v, chipR, x, y);
-        shakeMag = Math.max(shakeMag, 5.2);
-        spawnJuiceDroplets(x, y, 9);
-        playSfx(t.popSfx, pitch, 1.0);
+        shakeMag = Math.max(shakeMag, 5.4);
+        spawnFoodParticles(x, y, t.crumbStyle === 'flaky' ? 14 : 9, false);
+        playFoodFoley(currentToy, 'break', 1.05);
         triggerHaptic(18);
         bumpFeedback(x, y);
       } else {
-        // STAGE 3: Pressing exposed gooey filling! Juicy bubbly squish + droplets!
+        // STAGE 3: Pressing exposed soft filling!
         svx += 3.6; svy -= 3.2;
         shakeMag = Math.max(shakeMag, 2.2);
-        spawnJuiceDroplets(x, y, 8);
-        playSfx('juicy_squish', 0.92 + Math.random() * 0.2, 0.95);
+        spawnFoodParticles(x, y, 8, true);
+        playFoodFoley(currentToy, 'core', 0.95);
         triggerHaptic(28);
-        bumpFeedback(x, y, '啵叽!');
+        bumpFeedback(x, y, t.coreWord);
       }
     }
 
     function pinchBurstAction() {
       ensureAudio();
       if (!spriteReady) return;
-      // Pick 2-3 intact/cracked spots and burst them cleanly!
       const candidates = [];
       const step = SPRITE_SIZE / GRID_N;
       for (let gy = 3; gy < GRID_N - 3; gy++) {
@@ -1291,7 +1445,6 @@
         }
       }
       if (candidates.length === 0) {
-        // Already fully peeled — big juicy core squish!
         interactAt(cx, cy, false);
         return;
       }
@@ -1301,12 +1454,12 @@
         const sxPos = cx + ((pick.u / SPRITE_SIZE) - 0.5) * toyDrawSize;
         const syPos = cy + ((pick.v / SPRITE_SIZE) - 0.5) * toyDrawSize;
         peelRealClayChip(pick.u, pick.v, 42 + Math.random() * 12, sxPos, syPos);
-        spawnJuiceDroplets(sxPos, syPos, 7);
+        spawnFoodParticles(sxPos, syPos, 9, false);
       }
       svx += 5.5; svy -= 4.8;
       shakeMag = 6.5;
       rattleBagBeads(2.0);
-      playSfx(TOYS[currentToy].popSfx, 0.96 + Math.random() * 0.14, 1.0);
+      playFoodFoley(currentToy, 'break', 1.12);
       triggerHaptic(18);
       bumpFeedback(cx, cy);
     }
@@ -1362,7 +1515,7 @@
     // ================= UI Button Wiring =================
     function openShop() {
       ensureAudio();
-      playSfx(TOYS[currentToy].popSfx, 1.0, 0.95);
+      playFoodFoley(currentToy, 'break', 0.95);
       triggerHaptic(16);
       welcomeMask.classList.add('gone');
     }
@@ -1388,7 +1541,12 @@
       bagEnabled = !bagEnabled;
       bagBtn.classList.toggle('on', bagEnabled);
       bagBtn.textContent = bagEnabled ? '🛍️ 袋装' : '🛍️ 裸捏';
-      playSfx('eggshell_crack', 1.25, 0.55);
+      const ac = ensureAudio();
+      if (ac && rawImpulseBuf) {
+        for (let i = 0; i < 4; i++) {
+          fireCrackGrain(ac, ac.currentTime + i * 0.012, 0.0018, 5500 + Math.random() * 3500, 2.2, 3200, 0.28);
+        }
+      }
       triggerHaptic(22);
     });
 
@@ -1397,7 +1555,7 @@
       soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
       if (soundEnabled) {
         ensureAudio();
-        playSfx(TOYS[currentToy].popSfx, 1.05, 0.9);
+        playFoodFoley(currentToy, 'break', 0.95);
         triggerHaptic(18);
       } else if (keepAliveAudio && !keepAliveAudio.paused) {
         try { keepAliveAudio.pause(); } catch (_) {}
@@ -1442,10 +1600,14 @@
         if (ch.life <= 0 || ch.y > H + 60) flyingChips.splice(i, 1);
       }
 
-      // Glossy bursting droplets
+      // Flaky pastry crumbs & glossy bursting droplets
       for (let i = droplets.length - 1; i >= 0; i--) {
         const dr = droplets[i];
-        dr.x += dr.vx; dr.y += dr.vy; dr.vy += 0.16; dr.life -= dt * 1.4;
+        dr.x += dr.vx;
+        dr.y += dr.vy;
+        dr.vy += dr.isFlake ? 0.22 : 0.16;
+        if (dr.isFlake) { dr.vx *= 0.97; dr.rot += dr.vr; }
+        dr.life -= dt * (dr.isFlake ? 1.15 : 1.4);
         if (dr.life <= 0) droplets.splice(i, 1);
       }
 
@@ -1653,14 +1815,27 @@
         ctx.restore();
       }
 
-      // Glossy bursting droplets
+      // Flaky pastry crumbs & glossy bursting droplets
       for (const dr of droplets) {
         ctx.save();
         ctx.globalAlpha = Math.max(0, dr.life);
         ctx.fillStyle = dr.color;
-        ctx.beginPath(); ctx.arc(dr.x, dr.y, dr.r, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = 'rgba(255,255,255,0.72)';
-        ctx.beginPath(); ctx.arc(dr.x - dr.r * 0.3, dr.y - dr.r * 0.3, dr.r * 0.32, 0, Math.PI * 2); ctx.fill();
+        if (dr.isFlake) {
+          ctx.translate(dr.x, dr.y);
+          ctx.rotate(dr.rot);
+          const s = dr.r;
+          ctx.beginPath();
+          ctx.moveTo(-s * 0.8, -s * 0.45);
+          ctx.lineTo(s * 0.85, -s * 0.25);
+          ctx.lineTo(s * 0.35, s * 0.72);
+          ctx.lineTo(-s * 0.65, s * 0.42);
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          ctx.beginPath(); ctx.arc(dr.x, dr.y, dr.r, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,0.72)';
+          ctx.beginPath(); ctx.arc(dr.x - dr.r * 0.3, dr.y - dr.r * 0.3, dr.r * 0.32, 0, Math.PI * 2); ctx.fill();
+        }
         ctx.restore();
       }
 
